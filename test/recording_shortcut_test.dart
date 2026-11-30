@@ -102,7 +102,7 @@ void main() {
       await controller.requestRecordingFromShortcut();
 
       expect(ble.startRecordWrites, 0);
-      expect(controller.statusMessage, '录音中');
+      expect(controller.statusMessage, 'Recording');
     });
 
     test('failed BLE write never sets optimistic recording state', () async {
@@ -118,7 +118,7 @@ void main() {
 
       expect(controller.recording, isFalse);
       expect(controller.recordingShortcutPending, isFalse);
-      expect(controller.statusMessage, '快捷录音未开始');
+      expect(controller.statusMessage, 'Recording shortcut did not start');
       expect(controller.errorMessage, contains('start write failed'));
     });
 
@@ -169,7 +169,10 @@ void main() {
       final unpaired = _controller(unpairedBle);
       _disposeAfterSettling(unpaired);
       await unpaired.requestRecordingFromShortcut();
-      expect(unpaired.errorMessage, contains('已绑定'));
+      expect(
+        unpaired.errorMessage,
+        'No bound recorder found. Connect it in the app first.',
+      );
 
       final busyBle = _FakeBleService()..ready = true;
       final busy = _controller(busyBle)
@@ -177,7 +180,10 @@ void main() {
         ..phase = AppPhase.busy;
       _disposeAfterSettling(busy);
       await busy.requestRecordingFromShortcut();
-      expect(busy.errorMessage, contains('设备正忙'));
+      expect(
+        busy.errorMessage,
+        'The recorder is busy. Try the Action button again shortly.',
+      );
 
       final exportingBle = _FakeBleService()..ready = true;
       final exporting = _controller(exportingBle)
@@ -186,7 +192,10 @@ void main() {
         ..exportProgress = ExportProgress(phase: ExportPhase.transferring);
       _disposeAfterSettling(exporting);
       await exporting.requestRecordingFromShortcut();
-      expect(exporting.errorMessage, contains('正在导出'));
+      expect(
+        exporting.errorMessage,
+        'Wait for the audio export to finish before starting a new recording.',
+      );
 
       expect(unpairedBle.startRecordWrites, 0);
       expect(busyBle.startRecordWrites, 0);
@@ -211,7 +220,10 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
 
         expect(controller.recordingShortcutPending, isFalse);
-        expect(controller.errorMessage, contains('30 秒'));
+        expect(
+          controller.errorMessage,
+          'The bound recorder was not found within 30 seconds. Move closer and try again.',
+        );
 
         ble.ready = true;
         ble.emitConnection(true);

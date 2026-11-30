@@ -17,14 +17,15 @@ void main() {
     expect(AppSettings.fromJson({}).mossApiKey, isNull);
   });
 
-  test('translation settings use backward-compatible defaults', () {
+  test('translation settings use English defaults', () {
     final settings = AppSettings.fromJson(const {});
 
     expect(settings.sttMode, SttDisplayMode.transcription);
-    expect(settings.translationTargetLanguage, 'zh');
-    expect(settings.ownerLanguage, 'zh');
-    expect(settings.guestLanguage, 'en');
+    expect(settings.translationTargetLanguage, 'en');
+    expect(settings.ownerLanguage, 'en');
+    expect(settings.guestLanguage, 'zh');
     expect(settings.transcriptLanguage, 'auto');
+    expect(const AppSettings().toJson(), settings.toJson());
   });
 
   test('translation settings round-trip through JSON', () {
@@ -41,6 +42,16 @@ void main() {
     expect(restored.translationTargetLanguage, 'ja');
     expect(restored.ownerLanguage, 'ja');
     expect(restored.guestLanguage, 'ko');
+
+    const chinesePreferences = AppSettings(
+      translationTargetLanguage: 'zh',
+      ownerLanguage: 'zh',
+      guestLanguage: 'en',
+    );
+    expect(
+      AppSettings.fromJson(chinesePreferences.toJson()).toJson(),
+      chinesePreferences.toJson(),
+    );
   });
 
   test('legacy communication switch migrates to conversation mode', () {
@@ -67,8 +78,8 @@ void main() {
       'guestLanguage': 'en',
     });
 
-    expect(settings.ownerLanguage, 'zh');
-    expect(settings.guestLanguage, 'en');
+    expect(settings.ownerLanguage, 'en');
+    expect(settings.guestLanguage, 'zh');
   });
 
   test('legacy xAI settings are ignored when settings are rewritten', () {

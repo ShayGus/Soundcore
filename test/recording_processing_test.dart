@@ -28,6 +28,7 @@ void main() {
             sonioxSpeech: soniox,
           )
           ..speechProvider = SttProvider.apple
+          ..translationTargetLanguage = 'zh'
           ..appleSourceLanguage = 'en-US';
     addTearDown(() async {
       result.dispose();
@@ -53,7 +54,9 @@ void main() {
         mossSpeech: moss,
         appleSpeech: apple,
         sonioxSpeech: soniox,
-      )..speechProvider = SttProvider.moss;
+      )
+        ..speechProvider = SttProvider.moss
+        ..translationTargetLanguage = 'zh';
       addTearDown(c.dispose);
       await c.transcribeLocalFile(file.path);
       final ref = RecordingReference(path: file.path);
@@ -324,7 +327,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 21));
     await refresh;
-    expect(c.errorMessage, '刷新超时，请下拉重试');
+    expect(c.errorMessage, 'Refresh timed out. Pull down to try again.');
     expect(c.files.single.fileId, 100);
   });
 
@@ -350,7 +353,10 @@ void main() {
     c.rememberTranscript(ref.path!, 'Existing transcript');
     await c.transcribeRecording(ref);
     expect(c.recordingView(ref).text, 'Existing transcript');
-    expect(c.recordingView(ref).error, contains('下载'));
+    expect(
+      c.recordingView(ref).error,
+      'Download the selected recording language, then try again.',
+    );
     expect(apple.fileCalls, 1);
     expect(soniox.fileCalls, 0);
   });
@@ -449,7 +455,10 @@ void main() {
       expect(apple.fileCalls, 0);
       expect(soniox.fileCalls, 0);
       expect(apple.preparedLanguages, isEmpty);
-      expect(c.recordingView(ref).error, contains('更换语言'));
+      expect(
+        c.recordingView(ref).error,
+        'This language is not supported. Choose another language.',
+      );
     },
   );
 
@@ -560,7 +569,10 @@ void main() {
       await processing;
       expect(apple.cancelCalls, 1);
       expect(c.recordingView(ref).text, 'Original');
-      expect(c.recordingView(ref).error, contains('重试'));
+      expect(
+        c.recordingView(ref).error,
+        'Processing paused because recording started. Retry when recording finishes.',
+      );
     },
   );
 

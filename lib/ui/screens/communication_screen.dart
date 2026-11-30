@@ -49,7 +49,7 @@ class _CommunicationScreenState extends State<CommunicationScreen> {
     }
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: AppBar(title: const Text('双向交流')),
+      appBar: AppBar(title: const Text('Two-way conversation')),
       body: SafeArea(
         child: Stack(
           fit: StackFit.expand,
@@ -257,13 +257,13 @@ class _CenterControls extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    current && c.recording ? '交流 · Soniox' : '已暂停',
+                    current && c.recording ? 'Conversation · Soniox' : 'Paused',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton.filledTonal(
                   key: const ValueKey('communication-pause'),
-                  tooltip: '暂停录音',
+                  tooltip: 'Pause recording',
 
                   onPressed: current && c.recording && c.phase != AppPhase.busy
                       ? c.pauseRecord

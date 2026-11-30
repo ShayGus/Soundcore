@@ -336,7 +336,7 @@ class WifiExportService {
     _emit(
       ExportProgress(
         phase: ExportPhase.openingSoftAp,
-        message: '正在开启设备 SoftAP…',
+        message: 'Starting the recorder Wi-Fi hotspot…',
         ssid: s,
         password: pw,
       ),
@@ -354,7 +354,7 @@ class WifiExportService {
           !pkt.isSuccess) {
         if (!(_wifiConfigCompleter?.isCompleted ?? true)) {
           _wifiConfigCompleter!.completeError(
-            StateError('设备拒绝 Wi‑Fi 配置（flag=${pkt.successFlag}）'),
+            StateError('The recorder rejected the Wi-Fi settings (flag=${pkt.successFlag})'),
           );
         }
       }
@@ -369,7 +369,7 @@ class WifiExportService {
       _emit(
         _progress.copyWith(
           phase: ExportPhase.awaitJoin,
-          message: '设备热点启动中…',
+          message: 'Starting the recorder hotspot…',
           endpoint: ep,
           ssid: s,
           password: pw,
@@ -382,15 +382,15 @@ class WifiExportService {
         Future<void>.delayed(startupDelay),
         _cancelSignal.future,
       ]);
-      if (_cancelled) throw StateError('已取消 Wi-Fi 导出');
-      _emit(_progress.copyWith(message: '设备热点已就绪，请加入「$s」'));
+      if (_cancelled) throw StateError('Wi-Fi export cancelled');
+      _emit(_progress.copyWith(message: 'Recorder hotspot ready. Connect to "$s"'));
       return ep;
     } on TimeoutException {
       _emit(
         _progress.copyWith(
           phase: ExportPhase.error,
-          error: '等待 SoftAP IP（1A05）超时。请保持 BLE 连接。',
-          message: 'SoftAP 超时',
+          error: 'Timed out waiting for the hotspot address (1A05). Keep Bluetooth connected.',
+          message: 'Hotspot timed out',
         ),
       );
       rethrow;
@@ -404,13 +404,13 @@ class WifiExportService {
     bool useSsl = true,
   }) async {
     if (files.isEmpty) return const [];
-    if (_cancelled) throw StateError('已取消 Wi-Fi 导出');
+    if (_cancelled) throw StateError('Wi-Fi export cancelled');
     final saved = <String>[];
 
     _emit(
       _progress.copyWith(
         phase: ExportPhase.connectingWs,
-        message: '正在连接 WebSocket ${endpoint.displayEndpoint}…',
+        message: 'Connecting to ${endpoint.displayEndpoint}…',
         endpoint: endpoint,
         totalFiles: files.length,
         currentFileIndex: 0,
@@ -431,7 +431,7 @@ class WifiExportService {
         _emit(
           _progress.copyWith(
             phase: ExportPhase.transferring,
-            message: '正在传输 ${f.title}…',
+            message: 'Transferring ${f.title}…',
             currentFileId: f.fileId,
             currentFileIndex: i,
             totalFiles: files.length,
@@ -445,7 +445,7 @@ class WifiExportService {
           _emit(
             _progress.copyWith(
               savedPaths: List.unmodifiable(saved),
-              message: '已保存 ${p.basename(path)}',
+              message: 'Saved ${p.basename(path)}',
               currentFileIndex: i + 1,
               bytesReceived: f.payloadBytes,
             ),
@@ -467,7 +467,7 @@ class WifiExportService {
       _emit(
         _progress.copyWith(
           phase: ExportPhase.done,
-          message: saved.isEmpty ? '未保存任何文件' : '已导出 ${saved.length} 个文件',
+          message: saved.isEmpty ? 'No files saved' : 'Exported ${saved.length} files',
           currentFileIndex: files.length,
           savedPaths: List.unmodifiable(saved),
         ),
@@ -478,7 +478,7 @@ class WifiExportService {
         _emit(
           _progress.copyWith(
             phase: ExportPhase.idle,
-            message: '已取消导出',
+            message: 'Export cancelled',
             clearError: true,
           ),
         );
@@ -487,7 +487,7 @@ class WifiExportService {
       _emit(
         _progress.copyWith(
           phase: ExportPhase.error,
-          message: '导出失败',
+          message: 'Export failed',
           error: '$e',
           savedPaths: List.unmodifiable(saved),
         ),
@@ -507,7 +507,7 @@ class WifiExportService {
     if (!(_fileDone?.isCompleted ?? true)) {
       _fileDone!.complete();
     }
-    _emit(_progress.copyWith(phase: ExportPhase.idle, message: '已取消导出'));
+    _emit(_progress.copyWith(phase: ExportPhase.idle, message: 'Export cancelled'));
     // UI cancellation must not wait for a pending TLS handshake, WebSocket
     // close frame, or BLE write after the Wi-Fi handoff dropped GATT.
     unawaited(
@@ -553,7 +553,7 @@ class WifiExportService {
         _emit(
           _progress.copyWith(
             phase: ExportPhase.connectingWs,
-            message: '正在连接 WebSocket ${ep.displayEndpoint}…（$attempt/3）',
+            message: 'Connecting to ${ep.displayEndpoint}… ($attempt/3)',
           ),
         );
         WebSocketChannel? candidate;
@@ -819,7 +819,7 @@ class WifiExportService {
         if (head.errorCode != 0 && head.errorCode != 0xFF) {
           // Feishu treats code 1 = not exists, 2 = local error, 3 = already complete
           if (head.errorCode == 1) {
-            throw StateError('设备上找不到文件 ${file.fileId}');
+            throw StateError('File ${file.fileId} was not found on the recorder');
           }
           if (head.errorCode == 3) {
             _log('File already complete on device side');
@@ -850,8 +850,8 @@ class WifiExportService {
           !(_expectedSize > 0 && _sliceBytes >= _expectedSize * 0.95)) {
         if (_sliceBytes == 0) {
           throw StateError(
-            '未收到文件 ${file.fileId} 的数据。'
-            '请确认已加入 SoftAP ${_progress.ssid ?? ""}。',
+            'No data received for file ${file.fileId}. '
+            'Make sure you are connected to hotspot ${_progress.ssid ?? ""}.',
           );
         }
         _log('Partial receive $_sliceBytes/$_expectedSize — saving anyway');
@@ -907,8 +907,8 @@ class WifiExportService {
     final headId = _mismatchedHeadId;
     if (headId == null) return;
     throw StateError(
-      '设备返回了其他文件 ($headId) 的数据，而不是 $requestedId。'
-      '请在录音结束后重试。',
+      'The recorder returned file $headId instead of $requestedId. '
+      'Try again after recording stops.',
     );
   }
 

@@ -10,7 +10,7 @@ void main() {
       {'text': ' there.', 'speaker': '2'},
     ]);
 
-    expect(text, '说话人 1：你好。\n说话人 2：Hello there.');
+    expect(text, 'Speaker 1: 你好。\nSpeaker 2: Hello there.');
   });
 
   test('keeps unlabeled tokens and ignores translations and endpoints', () {
@@ -21,7 +21,7 @@ void main() {
       {'text': ' continued'},
     ]);
 
-    expect(text, '说话人 1：First\ncontinued');
+    expect(text, 'Speaker 1: First\ncontinued');
   });
 
   test('extracts unique speakers in first-appearance order with aliases', () {
@@ -31,8 +31,11 @@ void main() {
     );
 
     expect(speakers.map((speaker) => speaker.id), ['2', '1']);
-    expect(speakers.map((speaker) => speaker.defaultLabel), ['说话人 2', '说话人 1']);
-    expect(speakers.map((speaker) => speaker.displayLabel), ['张三', '说话人 1']);
+    expect(speakers.map((speaker) => speaker.defaultLabel), [
+      'Speaker 2',
+      'Speaker 1',
+    ]);
+    expect(speakers.map((speaker) => speaker.displayLabel), ['张三', 'Speaker 1']);
   });
 
   test('applies aliases only to matching line-start speaker prefixes', () {
@@ -41,6 +44,24 @@ void main() {
     expect(
       applyTranscriptSpeakerAliases(raw, const {'1': '张三'}),
       '张三：你好\n正文里提到说话人 1：但不是标签\n说话人 2：再见\n张三：补充',
+    );
+  });
+
+  test('extracts and aliases English speaker prefixes without changing text', () {
+    const raw =
+        'Speaker 2: Hello\nText mentions Speaker 2: unchanged\nSpeaker 1: Hi';
+    const aliases = {'2': 'Alex'};
+    final speakers = extractTranscriptSpeakers(raw, aliases: aliases);
+
+    expect(speakers.map((speaker) => speaker.id), ['2', '1']);
+    expect(speakers.map((speaker) => speaker.defaultLabel), [
+      'Speaker 2',
+      'Speaker 1',
+    ]);
+    expect(speakers.map((speaker) => speaker.displayLabel), ['Alex', 'Speaker 1']);
+    expect(
+      applyTranscriptSpeakerAliases(raw, aliases),
+      'Alex: Hello\nText mentions Speaker 2: unchanged\nSpeaker 1: Hi',
     );
   });
 

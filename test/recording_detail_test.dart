@@ -139,7 +139,7 @@ void main() {
       await tester.widget<FutureBuilder<List<int>>>(highlights).future;
     });
     await tester.pumpAndSettle();
-    expect(find.text('重点标记'), findsOneWidget);
+    expect(find.text('Highlights'), findsOneWidget);
     expect(find.text('00:09.20'), findsOneWidget);
   });
 
@@ -203,14 +203,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       final previous = scroll.pixels;
-      expect(find.text('最新内容'), findsOneWidget);
+      expect(find.text('Latest'), findsOneWidget);
       text.value += '\nA new finalized paragraph';
       await tester.pumpAndSettle();
       expect(scroll.pixels, closeTo(previous, 1));
-      await tester.tap(find.text('最新内容'));
+      await tester.tap(find.text('Latest'));
       await tester.pumpAndSettle();
       expect(scroll.extentAfter, lessThan(2));
-      expect(find.text('最新内容'), findsNothing);
+      expect(find.text('Latest'), findsNothing);
     },
   );
 
@@ -243,7 +243,7 @@ void main() {
         .state<ScrollableState>(readerScroll('source-reader'))
         .position
         .pixels;
-    await tester.tap(find.text('译文'));
+    await tester.tap(find.text('Translation'));
     await tester.pumpAndSettle();
     final translationScroll = tester
         .state<ScrollableState>(readerScroll('translation-reader'))
@@ -255,7 +255,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final translatedPosition = translationScroll.pixels;
-    await tester.tap(find.text('原文'));
+    await tester.tap(find.text('Original'));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -264,7 +264,7 @@ void main() {
           .pixels,
       sourcePosition,
     );
-    await tester.tap(find.text('译文'));
+    await tester.tap(find.text('Translation'));
     await tester.pumpAndSettle();
     expect(translationScroll.pixels, translatedPosition);
   });
@@ -320,7 +320,7 @@ void main() {
       await tester.pumpAndSettle();
       c.shortcut();
       await tester.pumpAndSettle();
-      expect(find.text('未连接设备'), findsOneWidget);
+      expect(find.text('No device connected'), findsOneWidget);
       expect(find.byType(SettingsScreen), findsNothing);
     },
   );
@@ -362,7 +362,7 @@ void main() {
       await tester.tap(find.text('Playback recording'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('compact-player')), findsNothing);
-      expect(find.byTooltip('播放录音'), findsOneWidget);
+      expect(find.byTooltip('Play recording'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('compact-player')), findsOneWidget);
@@ -382,7 +382,7 @@ void main() {
       addTearDown(c.dispose);
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
       expect(find.text('Saved transcript without local audio'), findsOneWidget);
-      expect(find.text('连接设备'), findsOneWidget);
+      expect(find.text('Connect recorder'), findsOneWidget);
     },
   );
 
@@ -423,10 +423,10 @@ void main() {
       );
       addTearDown(c.dispose);
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
-      expect(find.byTooltip('复制译文'), findsOneWidget);
-      await tester.tap(find.text('原文'));
+      expect(find.byTooltip('Copy translation'), findsOneWidget);
+      await tester.tap(find.text('Original'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('复制原文'), findsOneWidget);
+      expect(find.byTooltip('Copy original'), findsOneWidget);
     },
   );
 
@@ -445,7 +445,7 @@ void main() {
       c.translationTargetLanguage = 'en-US';
       addTearDown(c.dispose);
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
-      await tester.tap(find.text('翻译'));
+      await tester.tap(find.text('Translate'));
       await tester.pumpAndSettle();
       final fields = tester
           .widgetList<DropdownButton<String>>(
@@ -454,7 +454,7 @@ void main() {
           .toList();
       expect(fields.first.value, 'zh-Hant');
       expect(c.preparedTranslation, isNull);
-      await tester.tap(find.widgetWithText(FilledButton, '下载并翻译'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Download and translate'));
       await tester.pumpAndSettle();
       expect(c.preparedTranslation, ('zh-Hant', 'en-US'));
     },
@@ -474,20 +474,20 @@ void main() {
             size: size,
             scale: scale,
           );
-          expect(find.text('交流'), findsOneWidget);
+          expect(find.text('Two-way'), findsOneWidget);
           c.setSpeechProvider(SttProvider.moss);
           await tester.pumpAndSettle();
           expect(find.byKey(const ValueKey('apikey-moss')), findsOneWidget);
-          expect(find.text('录音结束后生成文字'), findsOneWidget);
-          expect(find.text('实时模式'), findsNothing);
-          expect(find.text('语言提示'), findsNothing);
-          expect(find.text('交流'), findsNothing);
+          expect(find.text('Transcribe after recording'), findsOneWidget);
+          expect(find.text('Live mode'), findsNothing);
+          expect(find.text('Language hint'), findsNothing);
+          expect(find.text('Two-way'), findsNothing);
           expect(find.text('Soniox API Key'), findsNothing);
           await savePreview(
             tester,
             'moss-settings-${size.width.toInt()}-$scale',
           );
-          await tester.ensureVisible(find.text('验证并保存'));
+          await tester.ensureVisible(find.text('Verify and save'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           c.setSpeechProvider(SttProvider.apple);
@@ -500,7 +500,7 @@ void main() {
             SttDisplayMode.transcription,
             SttDisplayMode.translation,
           ]);
-          expect(find.text('交流'), findsNothing);
+          expect(find.text('Two-way'), findsNothing);
           expect(tester.takeException(), isNull);
         },
       );
@@ -538,7 +538,7 @@ void main() {
         expect(tester.takeException(), isNull);
         c.setSpeechProvider(SttProvider.apple);
         await pump(tester, c, const SettingsScreen(), size: size, scale: scale);
-        expect(find.text('原文语言'), findsOneWidget);
+        expect(find.text('Source language'), findsOneWidget);
         await tester.ensureVisible(
           find.byKey(const ValueKey('prepare-apple-languages')),
         );
@@ -630,14 +630,14 @@ void main() {
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
       languageDropdown(tester).onChanged!('zh-CN');
       await tester.pumpAndSettle();
-      expect(find.text('下载语言并转写'), findsOneWidget);
+      expect(find.text('Download language and transcribe'), findsOneWidget);
       expect(c.transcriptionRequests, isEmpty);
-      await tester.tap(find.text('下载语言并转写'));
+      await tester.tap(find.text('Download language and transcribe'));
       await tester.pumpAndSettle();
       expect(c.transcriptionRequests, [('zh-CN', true)]);
       expect(languageDropdown(tester).value, 'zh-CN');
       expect(find.text('转写未完成，请重试'), findsOneWidget);
-      expect(find.text('转写录音'), findsOneWidget);
+      expect(find.text('Transcribe recording'), findsOneWidget);
       expect(c.languageChecks, ['zh-CN', 'zh-CN']);
     },
   );
@@ -656,13 +656,13 @@ void main() {
     await tester.pump();
     languageDropdown(tester).onChanged!('zh-CN');
     await tester.pump();
-    expect(find.text('正在检查语言…'), findsOneWidget);
+    expect(find.text('Checking languages…'), findsOneWidget);
     chinese.complete(SpeechResourceStatus.ready);
     await tester.pumpAndSettle();
     english.complete(SpeechResourceStatus.unsupported);
     await tester.pumpAndSettle();
     expect(languageDropdown(tester).value, 'zh-CN');
-    expect(find.text('不支持此录音语言，请选择其他语言'), findsNothing);
+    expect(find.text('This recording language is not supported. Choose another language.'), findsNothing);
     expect(
       tester
           .widget<FilledButton>(find.byKey(const ValueKey('apple-transcribe')))
@@ -681,11 +681,11 @@ void main() {
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
       languageDropdown(tester).onChanged!('zh-CN');
       await tester.pumpAndSettle();
-      expect(find.text('无法检查语言，请重试'), findsOneWidget);
+      expect(find.text('Could not check languages. Try again.'), findsOneWidget);
       c.languageStatusResolvers.remove('zh-CN');
-      await tester.tap(find.text('重试'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(find.text('无法检查语言，请重试'), findsNothing);
+      expect(find.text('Could not check languages. Try again.'), findsNothing);
       expect(
         tester
             .widget<FilledButton>(
@@ -705,7 +705,7 @@ void main() {
       c.languageStatuses['zh-CN'] = SpeechResourceStatus.unsupported;
       const reference = RecordingReference(fileId: 100, path: '/tmp/100.wav');
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
-      expect(find.text('不支持此录音语言，请选择其他语言'), findsOneWidget);
+      expect(find.text('This recording language is not supported. Choose another language.'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(
@@ -769,11 +769,11 @@ void main() {
         ..transcriptionFailure = '转写未完成，请重试';
       const reference = RecordingReference(fileId: 100, path: '/tmp/100.wav');
       await pump(tester, c, const RecordingDetailScreen(reference: reference));
-      expect(find.text('录音语言'), findsNothing);
+      expect(find.text('Recording language'), findsNothing);
       Future<void> openDialog() async {
-        await tester.tap(find.byTooltip('更多操作'));
+        await tester.tap(find.byTooltip('More options'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('重新转写'));
+        await tester.tap(find.text('Transcribe again'));
         await tester.pumpAndSettle();
       }
 
@@ -781,7 +781,7 @@ void main() {
       expect(languageDropdown(tester, retranscribing: true).value, 'en-US');
       languageDropdown(tester, retranscribing: true).onChanged!('zh-CN');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('取消'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(c.transcriptionRequests, isEmpty);
       expect(c.recordingView(reference).text, '已有转写文本');
@@ -813,7 +813,7 @@ void main() {
         find.byKey(const ValueKey('apple-transcribe')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('下载语言并转写'), findsOneWidget);
+      expect(find.text('Download language and transcribe'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       final saved = appleRecording(text: '已有文本', sourceLanguage: 'zh-CN');
@@ -825,9 +825,9 @@ void main() {
         size: const Size(320, 740),
         scale: 2,
       );
-      await tester.tap(find.byTooltip('更多操作'));
+      await tester.tap(find.byTooltip('More options'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('重新转写'));
+      await tester.tap(find.text('Transcribe again'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.byKey(const ValueKey('apple-retranscribe')),
@@ -890,7 +890,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         await savePreview(tester, 'home-selection-${variant.$1}');
-        await tester.tap(find.byTooltip('取消选择'));
+        await tester.tap(find.byTooltip('Cancel selection'));
         await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(ValueKey('recording-row-${c.exportedPaths.first}')),
@@ -996,9 +996,9 @@ void main() {
         sourceLanguage: 'zh-CN',
       );
       await pump(tester, c, const RecordingDetailScreen(reference: manualRef));
-      await tester.tap(find.byTooltip('更多操作'));
+      await tester.tap(find.byTooltip('More options'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('重新转写'));
+      await tester.tap(find.text('Transcribe again'));
       await tester.pumpAndSettle();
       await savePreview(tester, 'apple-retranscription-language-phone');
 

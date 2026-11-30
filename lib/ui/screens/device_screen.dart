@@ -45,7 +45,7 @@ class DeviceScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                info?.hasIdentity == true ? 'soundcore Work' : '已连接',
+                info?.hasIdentity == true ? 'soundcore Work' : 'Connected',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -54,12 +54,12 @@ class DeviceScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            tooltip: '刷新',
+            tooltip: 'Refresh',
             onPressed: c.phase == AppPhase.busy ? null : c.refreshInfo,
             icon: const Icon(Icons.refresh_rounded),
           ),
           IconButton(
-            tooltip: '断开连接',
+            tooltip: 'Disconnect',
             onPressed: c.disconnect,
             icon: const Icon(Icons.link_off_rounded, color: AppColors.coral),
           ),
@@ -69,7 +69,7 @@ class DeviceScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
           children: [
-            const SectionLabel('电量'),
+            const SectionLabel('Battery'),
             _DeviceSection(
               key: const ValueKey('device-battery-section'),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -91,7 +91,7 @@ class DeviceScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       const Text(
-                        '麦克风',
+                        'Recorder',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -116,7 +116,7 @@ class DeviceScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       const Text(
-                        '充电盒',
+                        'Charging case',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -129,7 +129,7 @@ class DeviceScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            const SectionLabel('录音'),
+            const SectionLabel('Recording'),
             _DeviceSection(
               key: const ValueKey('device-recording-section'),
               child: Column(
@@ -138,7 +138,7 @@ class DeviceScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: AccentButton(
-                          label: c.recording ? '录音中…' : '开始',
+                          label: c.recording ? 'Recording…' : 'Start',
                           icon: Icons.mic_rounded,
                           color: AppColors.coral,
                           onPressed: c.recording || c.blocksRecordingControl
@@ -149,7 +149,7 @@ class DeviceScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: AccentButton(
-                          label: '暂停',
+                          label: 'Pause',
                           icon: Icons.pause_rounded,
                           filled: false,
                           color: AppColors.amber,
@@ -162,7 +162,7 @@ class DeviceScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   AccentButton(
-                    label: '同步设备时钟',
+                    label: 'Sync recorder clock',
                     icon: Icons.schedule_rounded,
                     filled: false,
                     onPressed: c.phase == AppPhase.busy ? null : c.syncTime,
@@ -171,7 +171,7 @@ class DeviceScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            const SectionLabel('配对绑定'),
+            const SectionLabel('Device binding'),
             _DeviceSection(
               key: const ValueKey('device-pairing-section'),
               child: Column(
@@ -181,7 +181,7 @@ class DeviceScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: AccentButton(
-                          label: c.bound ? '已绑定' : '绑定',
+                          label: c.bound ? 'Bound' : 'Bind',
                           icon: Icons.link_rounded,
                           onPressed: c.bound || c.phase == AppPhase.busy
                               ? null
@@ -191,7 +191,7 @@ class DeviceScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: AccentButton(
-                          label: '解绑',
+                          label: 'Unbind',
                           icon: Icons.link_off_rounded,
                           filled: false,
                           color: AppColors.textSecondary,
@@ -202,12 +202,12 @@ class DeviceScreen extends StatelessWidget {
                                     context: context,
                                     builder: (ctx) => AlertDialog(
                                       backgroundColor: AppColors.bgCard,
-                                      title: const Text('确认解绑？'),
+                                      title: const Text('Unbind recorder?'),
                                       content: const Text(
-                                        '将向设备发送解绑指令（与飞书相同，payload 00）。\n'
-                                        '• 不会清空录音或恢复出厂\n'
-                                        '• 成功后会断开连接\n'
-                                        '• 之后可再扫描、连接并重新绑定',
+                                        'Send the unbind command (Feishu payload 00).\n'
+                                        '• Keeps recordings and does not reset the recorder\n'
+                                        '• Disconnects when complete\n'
+                                        '• You can scan, connect and bind again later',
                                         style: TextStyle(
                                           color: AppColors.textSecondary,
                                           height: 1.4,
@@ -217,12 +217,12 @@ class DeviceScreen extends StatelessWidget {
                                         TextButton(
                                           onPressed: () =>
                                               Navigator.pop(ctx, false),
-                                          child: const Text('取消'),
+                                          child: const Text('Cancel'),
                                         ),
                                         TextButton(
                                           onPressed: () =>
                                               Navigator.pop(ctx, true),
-                                          child: const Text('解绑'),
+                                          child: const Text('Unbind'),
                                         ),
                                       ],
                                     ),
@@ -241,38 +241,38 @@ class DeviceScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            const SectionLabel('设备信息'),
+            const SectionLabel('Device information'),
             _DeviceSection(
               key: const ValueKey('device-info-section'),
               child: Column(
                 children: [
-                  const _DeviceInfoRow(label: '产品', value: 'D3200'),
+                  const _DeviceInfoRow(label: 'Model', value: 'D3200'),
                   const Divider(),
                   _DeviceInfoRow(
-                    label: '序列号',
+                    label: 'Serial number',
                     value: info?.serialNumber.isNotEmpty == true
                         ? info!.serialNumber
                         : '—',
                   ),
                   const Divider(),
                   _DeviceInfoRow(
-                    label: '固件版本',
+                    label: 'Firmware',
                     value: info?.firmwareVersion.isNotEmpty == true
                         ? info!.firmwareVersion
                         : '—',
                   ),
                   const Divider(),
-                  _DeviceInfoRow(label: '存储', value: info?.storageLabel ?? '—'),
+                  _DeviceInfoRow(label: 'Storage', value: info?.storageLabel ?? '—'),
                 ],
               ),
             ),
             const SizedBox(height: 18),
-            const SectionLabel('危险操作'),
+            const SectionLabel('Reset'),
             _DeviceSection(
               key: const ValueKey('device-danger-section'),
               borderColor: AppColors.coral.withValues(alpha: 0.25),
               child: AccentButton(
-                label: '恢复出厂设置',
+                label: 'Factory reset',
                 icon: Icons.restart_alt_rounded,
                 color: AppColors.coral,
                 filled: false,
@@ -283,21 +283,21 @@ class DeviceScreen extends StatelessWidget {
                           context: context,
                           builder: (ctx) => AlertDialog(
                             backgroundColor: AppColors.bgCard,
-                            title: const Text('确定恢复出厂？'),
+                            title: const Text('Factory reset?'),
                             content: const Text(
-                              '将发送重置指令（0x01/0xB8）。'
-                              '设备将恢复默认设置。',
+                              'Send the reset command (0x01/0xB8). '
+                              'The recorder will return to its default settings.',
                               style: TextStyle(color: AppColors.textSecondary),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, false),
-                                child: const Text('取消'),
+                                child: const Text('Cancel'),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, true),
                                 child: const Text(
-                                  '重置',
+                                  'Reset',
                                   style: TextStyle(color: AppColors.coral),
                                 ),
                               ),
@@ -323,20 +323,20 @@ class _FirmwareAuthPanel extends StatelessWidget {
   (String, Color) _statusBadge() {
     switch (controller.authState) {
       case DeviceAuthState.authenticated:
-        return ('已认证', AppColors.mint);
+        return ('Authenticated', AppColors.mint);
       case DeviceAuthState.authenticating:
-        return ('认证中…', AppColors.accent);
+        return ('Authenticating…', AppColors.accent);
       case DeviceAuthState.noBindingKey:
-        return ('设备无密钥', AppColors.amber);
+        return ('No device key', AppColors.amber);
       case DeviceAuthState.failed:
-        return ('认证失败', AppColors.coral);
+        return ('Authentication failed', AppColors.coral);
       case DeviceAuthState.unknown:
         return (
-          controller.hasAuthCredentials ? '已保存密钥' : '未配置密钥',
+          controller.hasAuthCredentials ? 'Key saved' : 'No key configured',
           controller.hasAuthCredentials ? AppColors.accent : AppColors.textMuted,
         );
       case DeviceAuthState.unconfigured:
-        return ('未配置密钥', AppColors.textMuted);
+        return ('No key configured', AppColors.textMuted);
     }
   }
 
@@ -354,7 +354,7 @@ class _FirmwareAuthPanel extends StatelessWidget {
           children: [
             const Expanded(
               child: Text(
-                '固件 03.56+ 认证（0B/8B）',
+                'Firmware 03.56+ authentication (0B/8B)',
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
@@ -369,7 +369,7 @@ class _FirmwareAuthPanel extends StatelessWidget {
         Text(
           c.hasAuthCredentials
               ? 'Account ID: ${_maskId(c.authCredentials!.accountId)}'
-              : '新固件需要绑定密钥完成 0B/8B 认证；未绑定官方 App 可直接密钥绑定，需与官方 App 共存可导入 btsnoop 或密钥。',
+              : 'New firmware requires a binding key for 0B/8B authentication. Bind with a key if the official app is not linked, or import a btsnoop log or key to keep using both apps.',
           style: const TextStyle(
             color: AppColors.textSecondary,
             fontSize: 12,
@@ -381,7 +381,7 @@ class _FirmwareAuthPanel extends StatelessWidget {
           children: [
             Expanded(
               child: AccentButton(
-                label: '密钥绑定',
+                label: 'Bind with key',
                 icon: Icons.vpn_key_rounded,
                 filled: !c.hasAuthCredentials,
                 onPressed: busy ? null : () => c.bindDeviceWithKey(),
@@ -390,7 +390,7 @@ class _FirmwareAuthPanel extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: AccentButton(
-                label: '导入密钥',
+                label: 'Import key',
                 icon: Icons.upload_file_rounded,
                 filled: false,
                 onPressed: busy ? null : () => _showAuthImportDialog(context, c),
@@ -404,7 +404,7 @@ class _FirmwareAuthPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: AccentButton(
-                  label: '重新认证',
+                  label: 'Authenticate',
                   icon: Icons.verified_user_outlined,
                   filled: false,
                   onPressed: busy
@@ -421,7 +421,7 @@ class _FirmwareAuthPanel extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: AccentButton(
-                  label: '清除密钥',
+                  label: 'Clear key',
                   icon: Icons.delete_outline_rounded,
                   filled: false,
                   color: AppColors.textSecondary,
@@ -457,7 +457,7 @@ Future<void> _showAuthImportDialog(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
         backgroundColor: AppColors.bgCard,
-        title: const Text('导入固件绑定密钥'),
+        title: const Text('Import binding key'),
         content: SingleChildScrollView(
           child: SizedBox(
             width: 420,
@@ -466,7 +466,7 @@ Future<void> _showAuthImportDialog(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  '可从 Android 的 btsnoop_hci.log 自动提取 0B/87 账号 ID 与 0B/88 共享密钥，或手动填入十六进制密钥。',
+                  'Extract the 0B/87 account ID and 0B/88 shared secret from an Android btsnoop_hci.log, or enter the hexadecimal key manually.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -475,7 +475,7 @@ Future<void> _showAuthImportDialog(
                 ),
                 const SizedBox(height: 12),
                 AccentButton(
-                  label: '从 btsnoop_hci.log 提取',
+                  label: 'Import btsnoop_hci.log',
                   icon: Icons.folder_open_rounded,
                   filled: false,
                   onPressed: () async {
@@ -487,7 +487,7 @@ Future<void> _showAuthImportDialog(
                       if (extracted.accountId == null &&
                           extracted.bindingKey == null) {
                         setState(() {
-                          formError = '未在文件中找到 0B/87 或 0B/88 绑定帧';
+                          formError = 'No 0B/87 or 0B/88 binding frames found in this file';
                         });
                         return;
                       }
@@ -506,10 +506,10 @@ Future<void> _showAuthImportDialog(
                         }
                         formError = extracted.isComplete
                             ? null
-                            : '仅提取到部分信息，请补全剩余字段';
+                            : 'Some information is missing. Complete the remaining fields';
                       });
                     } catch (e) {
-                      setState(() => formError = '读取文件失败：$e');
+                      setState(() => formError = 'Could not read file: $e');
                     }
                   },
                 ),
@@ -517,7 +517,7 @@ Future<void> _showAuthImportDialog(
                 TextField(
                   controller: accountCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Account ID（40 位十六进制）',
+                    labelText: 'Account ID (40 hex characters)',
                     isDense: true,
                   ),
                 ),
@@ -526,8 +526,8 @@ Future<void> _showAuthImportDialog(
                   controller: keyCtrl,
                   decoration: InputDecoration(
                     labelText: inputIsSharedSecret
-                        ? '0B/88 Shared Secret（64 位十六进制）'
-                        : 'Binding Key（64 位十六进制）',
+                        ? '0B/88 Shared Secret (64 hex characters)'
+                        : 'Binding Key (64 hex characters)',
                     isDense: true,
                   ),
                 ),
@@ -540,14 +540,14 @@ Future<void> _showAuthImportDialog(
                   dense: true,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: const Text(
-                    '输入的是 0B/88 原始 shared_secret（自动 HKDF 派生）',
+                    'This is the raw 0B/88 shared_secret (derive with HKDF)',
                     style: TextStyle(fontSize: 12),
                   ),
                 ),
                 TextField(
                   controller: emailCtrl,
                   decoration: const InputDecoration(
-                    labelText: '账号邮箱（可选，用于 0B/03）',
+                    labelText: 'Account email (optional, for 0B/03)',
                     isDense: true,
                   ),
                 ),
@@ -568,18 +568,18 @@ Future<void> _showAuthImportDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
               final accountId = accountCtrl.text.trim();
               final parsed = DeviceCrypto.parseHex(keyCtrl.text);
               if (accountId.isEmpty) {
-                setState(() => formError = '请填写 Account ID');
+                setState(() => formError = 'Enter an Account ID');
                 return;
               }
               if (parsed == null || parsed.length != 32) {
-                setState(() => formError = '密钥必须是 32 字节（64 位十六进制）');
+                setState(() => formError = 'The key must be 32 bytes (64 hex characters)');
                 return;
               }
               final email = emailCtrl.text.trim();
@@ -597,7 +597,7 @@ Future<void> _showAuthImportDialog(
               Navigator.pop(ctx);
               await controller.saveAuthCredentials(creds);
             },
-            child: const Text('保存并认证'),
+            child: const Text('Save and authenticate'),
           ),
         ],
       ),
@@ -704,7 +704,7 @@ class _OfflineDeviceView extends StatelessWidget {
                       const SizedBox(height: 10),
                       Center(
                         child: StatusPill(
-                          label: c.bound ? '已绑定' : '广告已绑定',
+                          label: c.bound ? 'Bound' : 'Reports bound',
                           color: AppColors.accent,
                         ),
                       ),
@@ -723,7 +723,7 @@ class _OfflineDeviceView extends StatelessWidget {
                     ],
                     const SizedBox(height: 14),
                     const Text(
-                      '设备已断开。点下方按钮扫描并重新连接。',
+                      'The recorder is disconnected. Scan below to reconnect.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -733,7 +733,7 @@ class _OfflineDeviceView extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     AccentButton(
-                      label: '扫描并连接',
+                      label: 'Scan and connect',
                       icon: Icons.radar_rounded,
                       onPressed: () => showScanDevicesSheet(context),
                     ),
@@ -753,13 +753,13 @@ class _OfflineDeviceView extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      '尚未连接设备',
+                      'No device connected',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      '扫描附近的 soundcore Work（D3200）并连接。',
+                      'Scan for a nearby soundcore Work (D3200) to connect.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textMuted,
@@ -768,7 +768,7 @@ class _OfflineDeviceView extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     AccentButton(
-                      label: '扫描设备',
+                      label: 'Scan for devices',
                       icon: Icons.radar_rounded,
                       onPressed: () => showScanDevicesSheet(context),
                     ),
@@ -790,7 +790,7 @@ class _OfflineProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       image: true,
-      label: '设备离线，蓝牙连接已断开',
+      label: 'Recorder offline. Bluetooth disconnected',
       child: SizedBox(
         width: 220,
         height: 142,

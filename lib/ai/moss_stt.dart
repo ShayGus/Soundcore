@@ -15,15 +15,15 @@ class MossException implements Exception {
   bool get retryable =>
       code == 'network' || code == 'rate_limit' || code == 'server';
   String get message => switch (code) {
-    'credentials' => 'MOSS API Key 无效，请在设置中更新',
-    'model' => '此 API Key 无法使用 MOSS Pro，请更换',
-    'balance' => 'MOSS 余额不足，请充值后重试',
-    'too_large' => '录音超过 512 MB，请缩短后重试',
-    'audio' => '无法读取录音，请重新下载',
-    'rate_limit' => 'MOSS 请求过多，稍后重试',
-    'network' => '无法连接 MOSS，请检查网络后重试',
-    'empty' => '未识别到语音，可重试',
-    _ => 'MOSS 转写失败，请重试',
+    'credentials' => 'Invalid MOSS API key. Update it in Settings.',
+    'model' => 'This API key cannot access MOSS Pro. Use a different key.',
+    'balance' => 'Insufficient MOSS balance. Add credit, then try again.',
+    'too_large' => 'The recording exceeds 512 MB. Shorten it and try again.',
+    'audio' => 'Cannot read the recording. Download it again.',
+    'rate_limit' => 'Too many MOSS requests. Try again later.',
+    'network' => 'Cannot connect to MOSS. Check your network and try again.',
+    'empty' => 'No speech detected. Try again.',
+    _ => 'MOSS transcription failed. Try again.',
   };
   @override
   String toString() => 'MossException($code, $statusCode)';
@@ -215,7 +215,7 @@ class MossSttService {
           if (speaker == currentSpeaker && lines.isNotEmpty) {
             lines[lines.length - 1] += ' $text';
           } else {
-            lines.add('说话人 $speaker：$text');
+            lines.add('Speaker $speaker: $text');
           }
         } else {
           lines.add(text);

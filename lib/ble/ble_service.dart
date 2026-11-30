@@ -110,7 +110,7 @@ class BleService {
   /// Ensures we can scan/connect. Throws a human-readable [Exception] on hard fail.
   Future<void> ensureBluetoothReady() async {
     if (!await FlutterBluePlus.isSupported) {
-      throw Exception('此设备不支持蓝牙低功耗（BLE）。');
+      throw Exception('This device does not support Bluetooth Low Energy (BLE).');
     }
 
     var state = await _waitForStableAdapterState();
@@ -121,14 +121,14 @@ class BleService {
     if (state == BluetoothAdapterState.unauthorized) {
       throw Exception(
         Platform.isMacOS
-            ? '安克录音豆未获得蓝牙权限。\n'
-                  '系统设置 → 隐私与安全性 → 蓝牙 → 启用本应用后重试。'
-            : '蓝牙权限被拒绝。请允许安克录音豆使用蓝牙后重试。',
+            ? 'Soundcore Manager does not have Bluetooth permission.\n'
+                  'Open System Settings > Privacy & Security > Bluetooth, allow this app, then try again.'
+            : 'Bluetooth permission denied. Allow Soundcore Manager to use Bluetooth, then try again.',
       );
     }
 
     if (state == BluetoothAdapterState.unavailable) {
-      throw Exception('此设备上蓝牙不可用。');
+      throw Exception('Bluetooth is unavailable on this device.');
     }
 
     if (state == BluetoothAdapterState.off) {
@@ -146,9 +146,9 @@ class BleService {
         }
       }
       throw Exception(
-        '应用检测到蓝牙似乎已关闭。\n'
-        '请在控制中心确认蓝牙已开启，然后重新扫描。\n'
-        '若仍卡住：完全退出应用后重开（macOS 权限提示）。',
+        'Bluetooth appears to be turned off.\n'
+        'Turn on Bluetooth in system settings, then scan again.\n'
+        'If it still does not respond, fully quit and reopen the app to retry the macOS permission prompt.',
       );
     }
 
@@ -159,7 +159,7 @@ class BleService {
       return;
     }
 
-    throw Exception('蓝牙未就绪（状态：$state）。');
+    throw Exception('Bluetooth is not ready (state: $state).');
   }
 
   Future<void> startScan({
@@ -300,7 +300,7 @@ class BleService {
       }
       if (isConnected && _device?.remoteId.str == remoteId) return;
       if (_connecting) {
-        throw StateError('连接进行中，请稍候');
+        throw StateError('Connecting. Please wait.');
       }
       // If previous failed, fall through to a fresh attempt.
     }
@@ -553,12 +553,12 @@ class BleService {
   static String _friendlyConnectError(Object? e) {
     final s = e?.toString() ?? 'unknown error';
     if (s.contains('discoverServices') && s.contains('disconnected')) {
-      return '建立 GATT 时连接中断。\n'
-          '请将录音豆靠近电脑并保持唤醒，然后重试。\n'
-          '提示：先关闭占用设备的其他应用（如飞书）再试。';
+      return 'The connection was lost during Bluetooth setup.\n'
+          'Keep the recorder nearby and awake, then try again.\n'
+          'Close other apps connected to the recorder, such as Feishu, then try again.';
     }
     if (s.contains('Timeout') || s.contains('timeout')) {
-      return '连接超时。请靠近设备后重试。';
+      return 'Connection timed out. Move closer to the recorder and try again.';
     }
     return s
         .replaceFirst(RegExp(r'^PlatformException\([^,]*,\s*'), '')
@@ -581,7 +581,7 @@ class BleService {
 
   Future<void> writeCommand(List<int> frame) async {
     final c = _writeChar;
-    if (c == null || !_fullyReady) throw StateError('未连接');
+    if (c == null || !_fullyReady) throw StateError('Not connected');
     _log('TX ${frame.toHex()}');
     final withoutResp = c.properties.writeWithoutResponse;
     await c.write(frame, withoutResponse: withoutResp);

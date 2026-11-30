@@ -49,7 +49,8 @@ class SoundcoreManagerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = MaterialApp(
-      title: '安克录音豆',
+      title: 'Soundcore Manager',
+      locale: const Locale('en'),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const AppShell(),

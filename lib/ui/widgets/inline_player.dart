@@ -81,7 +81,7 @@ class _InlinePlayerState extends State<InlinePlayer> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    const Text('重点标记'),
+                    const Text('Highlights'),
                     for (final offset in marks)
                       TextButton(
                         onPressed: canSeek
@@ -151,7 +151,7 @@ class _InlinePlayerState extends State<InlinePlayer> {
           runSpacing: 4,
           children: [
             PopupMenuButton<double>(
-              tooltip: '播放速度',
+              tooltip: 'Playback speed',
               initialValue: c.playbackSpeed,
               onSelected: c.setPlaybackSpeed,
               itemBuilder: (_) => [
@@ -187,7 +187,7 @@ class _InlinePlayerState extends State<InlinePlayer> {
               children: [
                 _IconBtn(
                   icon: Icons.replay_5_rounded,
-                  tooltip: '后退 5 秒',
+                  tooltip: 'Back 5 seconds',
                   onPressed: canSeek
                       ? () => c.seekBy(const Duration(seconds: -5))
                       : null,
@@ -203,7 +203,7 @@ class _InlinePlayerState extends State<InlinePlayer> {
                       width: 52,
                       height: 52,
                       child: Tooltip(
-                        message: playing ? '暂停播放' : '播放录音',
+                        message: playing ? 'Pause playback' : 'Play recording',
                         child: Icon(
                           playing
                               ? Icons.pause_rounded
@@ -218,7 +218,7 @@ class _InlinePlayerState extends State<InlinePlayer> {
                 const SizedBox(width: 2),
                 _IconBtn(
                   icon: Icons.forward_5_rounded,
-                  tooltip: '前进 5 秒',
+                  tooltip: 'Forward 5 seconds',
                   onPressed: canSeek
                       ? () => c.seekBy(const Duration(seconds: 5))
                       : null,

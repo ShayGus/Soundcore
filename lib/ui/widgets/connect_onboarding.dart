@@ -27,20 +27,20 @@ class _ConnectOnboardingState extends State<ConnectOnboarding> {
 
   static const _tipPages = <_TipPage>[
     _TipPage(
-      title: '开始录音',
-      body: '按下按键开始录音\n再次按下即可结束',
+      title: 'Start recording',
+      body: 'Press the button to start recording\nPress again to stop',
       image: 'assets/product/guide_record.webp',
       highlight: _TipHighlight.recordButton,
     ),
     _TipPage(
-      title: '标记重点',
-      body: '双击麦克风添加录音标记\n震动表示完成',
+      title: 'Mark key moments',
+      body: 'Double-tap the recorder to add a marker\nA vibration confirms the marker',
       image: 'assets/product/guide_mark.webp',
       highlight: _TipHighlight.center,
     ),
     _TipPage(
-      title: '佩戴麦克风',
-      body: '推开磁吸垫片\n夹在衣物边缘',
+      title: 'Wear the recorder',
+      body: 'Slide off the magnetic backing\nClip it to the edge of your clothing',
       image: 'assets/product/guide_wear.webp',
       highlight: _TipHighlight.none,
     ),
@@ -78,7 +78,7 @@ class _ConnectOnboardingState extends State<ConnectOnboarding> {
         page: page,
         pageIndex: tipIndex,
         pageCount: _tipPages.length + 1, // tips + finale
-        primaryLabel: '下一步',
+        primaryLabel: 'Next',
         onPrimary: _next,
         onClose: widget.onClose ?? widget.onDone,
       );
@@ -86,14 +86,14 @@ class _ConnectOnboardingState extends State<ConnectOnboarding> {
     // Finale: auto-sync (local equivalent of Feishu 智能纪要).
     return _TipStep(
       page: const _TipPage(
-        title: '下载录音',
-        body: '在设置中开启自动传输，可下载设备上的录音',
+        title: 'Download recordings',
+        body: 'Enable Auto-transfer in Settings to download recordings from the recorder',
         image: 'assets/product/guide_sync.webp',
         highlight: _TipHighlight.none,
       ),
       pageIndex: _tipPages.length,
       pageCount: _tipPages.length + 1,
-      primaryLabel: '我知道了',
+      primaryLabel: 'Got it',
       onPrimary: widget.onDone,
       onClose: widget.onClose ?? widget.onDone,
       primaryFilled: true,
@@ -143,7 +143,7 @@ class _SuccessStep extends StatelessWidget {
             ),
           ),
           const Text(
-            '🎉  连接成功',
+            '🎉  Connected',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 22,
@@ -159,7 +159,7 @@ class _SuccessStep extends StatelessWidget {
                   child: _BatteryProductCard(
                     image: 'assets/product/guide_connect_device.webp',
                     percent: mic,
-                    label: '麦克风',
+                    label: 'Recorder',
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -167,7 +167,7 @@ class _SuccessStep extends StatelessWidget {
                   child: _BatteryProductCard(
                     image: 'assets/product/guide_connect_case.webp',
                     percent: box,
-                    label: '充电仓',
+                    label: 'Charging case',
                   ),
                 ),
               ],
@@ -190,7 +190,7 @@ class _SuccessStep extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: const Text('继续'),
+              child: const Text('Continue'),
             ),
           ),
         ],
@@ -221,7 +221,7 @@ class _BatteryProductCard extends StatelessWidget {
           height: 120,
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) => Icon(
-            label.contains('仓')
+            label == 'Charging case'
                 ? Icons.battery_charging_full_rounded
                 : Icons.mic_external_on_rounded,
             size: 72,

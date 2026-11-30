@@ -56,9 +56,9 @@ class _ConnectionHeader extends StatelessWidget {
   /// Prefer real connection/STT status; never keep a stale "正在播放" line.
   static String _idleStatus(RecorderController c) {
     final m = c.statusMessage;
-    if (m == null || m.isEmpty) return '已连接';
-    if (m.startsWith('正在播放') || m.startsWith('正在准备播放')) {
-      return '已连接';
+    if (m == null || m.isEmpty) return 'Connected';
+    if (m.startsWith('Playing') || m.startsWith('Preparing playback')) {
+      return 'Connected';
     }
     return m;
   }
@@ -107,7 +107,7 @@ class _ConnectionHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  online ? name : (c.displayDevice != null ? name : '未连接设备'),
+                  online ? name : (c.displayDevice != null ? name : 'No device connected'),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
@@ -120,11 +120,11 @@ class _ConnectionHeader extends StatelessWidget {
                   Text(
                     online
                         ? (c.isPlaying
-                              ? (c.statusMessage?.startsWith('正在播放') == true
+                              ? (c.statusMessage?.startsWith('Playing') == true
                                     ? c.statusMessage!
-                                    : '正在播放')
+                                    : 'Playing')
                               : _idleStatus(c))
-                        : '点「扫描」查找 soundcore Work',
+                        : 'Tap Scan to find soundcore Work',
                     style: TextStyle(
                       fontSize: 12,
                       color: c.isPlaying
@@ -140,7 +140,7 @@ class _ConnectionHeader extends StatelessWidget {
           ),
           if (!online)
             IconButton(
-              tooltip: '扫描',
+              tooltip: 'Scan',
               onPressed: onScan,
               style: IconButton.styleFrom(
                 foregroundColor: AppColors.accent,

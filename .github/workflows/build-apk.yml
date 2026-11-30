@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build English Android APK
 
 on:
   workflow_dispatch:
@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths:
       - .github/workflows/build-apk.yml
+      - android/**
+      - lib/**
+      - test/**
+      - pubspec.yaml
+      - pubspec.lock
 
 permissions:
   contents: read
@@ -28,11 +33,13 @@ jobs:
           flutter-version: "3.44.4"
 
       - run: flutter pub get
+      - run: flutter test --reporter expanded
       - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/soundcore-manager-english.apk
 
       - uses: actions/upload-artifact@v7
         with:
-          name: soundcore-manager-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: soundcore-manager-english-apk
+          path: build/app/outputs/flutter-apk/soundcore-manager-english.apk
           if-no-files-found: error
           retention-days: 7

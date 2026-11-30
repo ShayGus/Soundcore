@@ -60,12 +60,12 @@ void main() {
       find.byKey(const ValueKey('recording-preview-$path')),
     );
     expect(preview.maxLines, 2);
-    expect(find.byTooltip('更多操作'), findsNothing);
+    expect(find.byTooltip('More options'), findsNothing);
     expect(find.byType(SurfaceCard), findsNothing);
     await tester.tap(find.byKey(const ValueKey('recording-row-$path')));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('更多操作'), findsOneWidget);
-    expect(find.byTooltip('复制原文'), findsOneWidget);
+    expect(find.byTooltip('More options'), findsOneWidget);
+    expect(find.byTooltip('Copy original'), findsOneWidget);
     expect(find.text('第 0 段转写文本'), findsOneWidget);
     expect(find.text('第 99 段转写文本'), findsNothing);
     await tester.pageBack();
@@ -82,12 +82,12 @@ void main() {
       final c = _AutoTransferController();
       addTearDown(c.dispose);
       await pumpFiles(tester, c);
-      await tester.tap(find.text('设备端 (2)'));
+      await tester.tap(find.text('On recorder (2)'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
-      expect(find.byTooltip('正在下载'), findsOneWidget);
-      final download = iconButton('通过蓝牙下载');
+      expect(find.byTooltip('Downloading'), findsOneWidget);
+      final download = iconButton('Download over Bluetooth');
       expect(tester.widget<IconButton>(download).onPressed, isNotNull);
       await tester.tap(download);
       await tester.pump();
@@ -111,29 +111,29 @@ void main() {
         ),
       );
       expect(
-        tester.widget<IconButton>(iconButton('分享录音')).onPressed,
+        tester.widget<IconButton>(iconButton('Share recording')).onPressed,
         isNull,
       );
-      await tester.tap(find.text('下载录音'));
+      await tester.tap(find.text('Download recording'));
       await tester.pump();
       expect(c.downloadingFileId, 102);
-      expect(find.text('下载中…'), findsOneWidget);
+      expect(find.text('Downloading…'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       c.finishDownload();
       await tester.pump();
       expect(c.autoTransferActive, isTrue);
-      expect(find.text('下载中…'), findsNothing);
+      expect(find.text('Downloading…'), findsNothing);
       expect(
-        tester.widget<IconButton>(iconButton('分享录音')).onPressed,
+        tester.widget<IconButton>(iconButton('Share recording')).onPressed,
         isNotNull,
       );
-      await tester.tap(find.byTooltip('更多操作'));
+      await tester.tap(find.byTooltip('More options'));
       await tester.pump();
       expect(
         tester
             .widget<PopupMenuItem<String>>(
               find.ancestor(
-                of: find.text('保存录音'),
+                of: find.text('Save recording'),
                 matching: find.byType(PopupMenuItem<String>),
               ),
             )
@@ -156,11 +156,11 @@ void main() {
           addTearDown(c.dispose);
           await pumpFiles(tester, c);
           if (device) {
-            await tester.tap(find.text(populated ? '设备端 (1)' : '设备端'));
+            await tester.tap(find.text(populated ? 'On recorder (1)' : 'On recorder'));
             await tester.pumpAndSettle();
           }
-          expect(find.byTooltip('刷新'), findsNothing);
-          expect(find.text('获取列表'), findsNothing);
+          expect(find.byTooltip('Refresh'), findsNothing);
+          expect(find.text('Get list'), findsNothing);
           final refresh = find.byKey(
             ValueKey(
               device ? 'device-recordings-refresh' : 'local-recordings-refresh',
@@ -192,11 +192,11 @@ void main() {
         ..localPathsByFileId[1783917051] = path;
       addTearDown(c.dispose);
       await pumpFiles(tester, c);
-      await tester.tap(find.text('设备端 (1)'));
+      await tester.tap(find.text('On recorder (1)'));
       await tester.pumpAndSettle();
-      expect(find.text('全部已下载'), findsNothing);
-      expect(find.text('通过 Wi-Fi 下载全部'), findsNothing);
-      expect(find.byTooltip('刷新'), findsNothing);
+      expect(find.text('All downloaded'), findsNothing);
+      expect(find.text('Download all over Wi-Fi'), findsNothing);
+      expect(find.byTooltip('Refresh'), findsNothing);
     },
   );
 
@@ -212,17 +212,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('recording-row-$path')));
     await tester.pumpAndSettle();
     expect(find.byType(ActionChip), findsNothing);
-    await tester.tap(find.byTooltip('更多操作'));
+    await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('说话人姓名'));
+    await tester.tap(find.text('Speaker names'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('说话人 1'));
+    await tester.tap(find.text('Speaker 1'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('speaker-name-input')),
       '张三：',
     );
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(controller.transcriptForPath(path), startsWith('张三：第一句话'));
     expect(find.text('张三：第一句话'), findsOneWidget);
@@ -241,19 +241,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('recording-row-$path')));
       await tester.pumpAndSettle();
       Future<void> confirmDialog() async {
-        await tester.tap(find.byTooltip('更多操作'));
+        await tester.tap(find.byTooltip('More options'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('重新转写'));
+        await tester.tap(find.text('Transcribe again'));
         await tester.pumpAndSettle();
       }
 
       await confirmDialog();
-      expect(find.text('重新转写？'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, '取消'));
+      expect(find.text('Transcribe again?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
       expect(controller.transcribeCalls, 0);
       await confirmDialog();
-      await tester.tap(find.widgetWithText(FilledButton, '重新转写'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Transcribe again'));
       await tester.pumpAndSettle();
       expect(controller.transcribeCalls, 1);
     },
@@ -276,18 +276,18 @@ void main() {
           ];
         addTearDown(c.dispose);
         await pumpFiles(tester, c, size: variant.$1, scale: variant.$2);
-        expect(find.text('批量管理'), findsNothing);
+        expect(find.text('Manage recordings'), findsNothing);
         await tester.longPress(
           find.byKey(const ValueKey('recording-row-$path')),
         );
         await tester.pumpAndSettle();
         expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
-        expect(find.byTooltip('更多操作'), findsNothing);
-        expect(find.text('保存所选'), findsNothing);
-        expect(find.text('删除所选'), findsNothing);
-        final save = find.byTooltip('保存所选');
-        final delete = find.byTooltip('删除所选');
-        final cancel = find.byTooltip('取消选择');
+        expect(find.byTooltip('More options'), findsNothing);
+        expect(find.text('Save selected'), findsNothing);
+        expect(find.text('Delete selected'), findsNothing);
+        final save = find.byTooltip('Save selected');
+        final delete = find.byTooltip('Delete selected');
+        final cancel = find.byTooltip('Cancel selection');
         expect(tester.getCenter(save).dy, tester.getCenter(cancel).dy);
         expect(tester.getCenter(delete).dy, tester.getCenter(cancel).dy);
         expect(tester.getSize(save).width, greaterThanOrEqualTo(48));
@@ -299,7 +299,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
         final compact = variant.$2 > 1;
-        await tester.tap(compact ? find.byTooltip('清空') : find.text('清空'));
+        await tester.tap(compact ? find.byTooltip('Clear') : find.text('Clear'));
         await tester.pumpAndSettle();
         expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
         expect(
@@ -310,24 +310,24 @@ void main() {
               .onPressed,
           isNull,
         );
-        await tester.tap(compact ? find.byTooltip('全选') : find.text('全选'));
+        await tester.tap(compact ? find.byTooltip('Select all') : find.text('Select all'));
         await tester.pumpAndSettle();
         expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
         await tester.tap(cancel);
-        await tester.tap(find.text('设备端 (2)'));
+        await tester.tap(find.text('On recorder (2)'));
         await tester.pumpAndSettle();
-        expect(find.text('批量管理'), findsNothing);
+        expect(find.text('Manage recordings'), findsNothing);
         await tester.longPress(
           find.byKey(const ValueKey('device-recording-row-1783917051')),
         );
         await tester.pumpAndSettle();
         expect(c.selectedFileIds, {1783917051});
-        await tester.tap(compact ? find.byTooltip('全选') : find.text('全选'));
+        await tester.tap(compact ? find.byTooltip('Select all') : find.text('Select all'));
         await tester.pumpAndSettle();
         expect(c.selectedFileIds, {1783917051, 1783917052});
         expect(
-          tester.getCenter(find.byTooltip('下载所选')).dy,
-          tester.getCenter(find.byTooltip('删除所选')).dy,
+          tester.getCenter(find.byTooltip('Download selected')).dy,
+          tester.getCenter(find.byTooltip('Delete selected')).dy,
         );
         expect(tester.takeException(), isNull);
       },

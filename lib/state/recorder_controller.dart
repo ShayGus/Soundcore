@@ -300,7 +300,7 @@ class RecorderController extends ChangeNotifier {
         key: owner.configuration.mossKey,
       );
     } catch (_) {
-      owner.error = '无法保存转写任务，请在录音详情中重试';
+      owner.error = 'Cannot save the transcription job. Retry from the recording details.';
       notifyListeners();
     }
   }
@@ -316,13 +316,13 @@ class RecorderController extends ChangeNotifier {
     translationTargetLanguage = s.translationTargetLanguage;
     ownerLanguage = isSonioxLanguage(s.ownerLanguage)
         ? s.ownerLanguage.toLowerCase()
-        : 'zh';
+        : 'en';
     guestLanguage = isSonioxLanguage(s.guestLanguage)
         ? s.guestLanguage.toLowerCase()
-        : 'en';
+        : 'zh';
     if (ownerLanguage == guestLanguage) {
-      ownerLanguage = 'zh';
-      guestLanguage = 'en';
+      ownerLanguage = 'en';
+      guestLanguage = 'zh';
     }
     sttMode = autoTranscribe ? s.sttMode : SttDisplayMode.transcription;
     await refreshAppleCapabilities();
@@ -413,7 +413,7 @@ class RecorderController extends ChangeNotifier {
   Future<void> prepareAppleLanguages() async {
     if (appleLanguagePreparationBusy) return;
     if (appleSourceLanguage.isEmpty) {
-      appleSetupError = '请选择录音语言';
+      appleSetupError = 'Choose the recording language';
       notifyListeners();
       return;
     }
@@ -576,7 +576,7 @@ class RecorderController extends ChangeNotifier {
     final title = label.isNotEmpty
         ? label
         : id == null
-        ? '当前录音'
+        ? 'Current recording'
         : _recordingDateTitle(id);
     return RecordingViewData(
       reference: RecordingReference(
@@ -639,7 +639,7 @@ class RecorderController extends ChangeNotifier {
 
   void _requireFinishedRecording(String path) {
     if (_isRecordingAudioLocked(fileIdFromPath(path), path)) {
-      throw StateError('录音保存后再试');
+      throw StateError('Try again after the recording is saved');
     }
   }
 
@@ -706,13 +706,13 @@ class RecorderController extends ChangeNotifier {
     if (error is MossException) return error.message;
     final code = error is PlatformException ? error.code : error.toString();
     return switch (code) {
-      'unsupported' => '此设备不支持设备端处理，请在设置中选择云端语音服务',
-      'language_unsupported' => '不支持此语言，请更换语言',
-      'resources_missing' => '请在设置中下载所需语言',
-      'cancelled' => '处理已取消，可重试',
-      'busy' => '请等待当前处理完成后重试',
-      'audio_invalid' => '无法读取录音，请重新下载',
-      _ => '处理失败，请重试',
+      'unsupported' => 'On-device processing is unavailable here. Choose a cloud speech provider in Settings.',
+      'language_unsupported' => 'This language is not supported. Choose another language.',
+      'resources_missing' => 'Download the required language in Settings',
+      'cancelled' => 'Processing cancelled. You can try again.',
+      'busy' => 'Wait for the current processing to finish, then try again.',
+      'audio_invalid' => 'Cannot read the recording. Download it again.',
+      _ => 'Processing failed. Try again.',
     };
   }
 
@@ -748,7 +748,7 @@ class RecorderController extends ChangeNotifier {
         _ble.isConnecting) {
       return;
     }
-    statusMessage = '正在自动连接已绑定设备…';
+    statusMessage = 'Reconnecting to the bound recorder…';
     await startScan();
   }
 
@@ -763,18 +763,18 @@ class RecorderController extends ChangeNotifier {
 
     if (_recordingShortcutPending || _recordingShortcutStarting) return;
     if (recording) {
-      statusMessage = '录音中';
+      statusMessage = 'Recording';
       errorMessage = null;
       notifyListeners();
       return;
     }
     if (isWifiExportSession || isExporting) {
-      _failRecordingShortcut('正在导出录音，暂时无法开始新的录音');
+      _failRecordingShortcut('Wait for the audio export to finish before starting a new recording.');
       return;
     }
 
     _recordingShortcutPending = true;
-    statusMessage = connected ? '正在开始快捷录音…' : '快捷录音：正在准备连接…';
+    statusMessage = connected ? 'Starting recording from shortcut…' : 'Recording shortcut: preparing connection…';
     errorMessage = null;
     notifyListeners();
 
@@ -783,14 +783,14 @@ class RecorderController extends ChangeNotifier {
 
     if (recording) {
       _finishRecordingShortcut();
-      statusMessage = '录音中';
+      statusMessage = 'Recording';
       notifyListeners();
       return;
     }
 
     if (connected && _ble.isConnected) {
       if (blocksRecordingControl) {
-        _failRecordingShortcut('设备正忙，请稍后再按一次操作按钮');
+        _failRecordingShortcut('The recorder is busy. Try the Action button again shortly.');
         return;
       }
       await _runPendingRecordingShortcutIfReady();
@@ -798,11 +798,11 @@ class RecorderController extends ChangeNotifier {
     }
 
     if (!bound || lastKnownDevice == null) {
-      _failRecordingShortcut('未找到已绑定的录音豆，请先在应用中连接设备');
+      _failRecordingShortcut('No bound recorder found. Connect it in the app first.');
       return;
     }
 
-    statusMessage = '快捷录音：正在连接 ${lastKnownDevice!.displayName}…';
+    statusMessage = 'Recording shortcut: connecting to ${lastKnownDevice!.displayName}…';
     _startRecordingShortcutScanTimeout();
     if (phase == AppPhase.connecting || _ble.isConnecting) {
       _recordingShortcutConnecting = true;
@@ -828,7 +828,7 @@ class RecorderController extends ChangeNotifier {
     _recordingShortcutTimer?.cancel();
     _recordingShortcutTimer = Timer(recordingShortcutScanTimeout, () {
       if (!_recordingShortcutPending || _recordingShortcutConnecting) return;
-      _failRecordingShortcut('未在 30 秒内找到已绑定的录音豆，请靠近设备后重试');
+      _failRecordingShortcut('The bound recorder was not found within 30 seconds. Move closer and try again.');
     });
   }
 
@@ -841,7 +841,7 @@ class RecorderController extends ChangeNotifier {
 
   void _failRecordingShortcut(String message) {
     _finishRecordingShortcut();
-    statusMessage = '快捷录音未开始';
+    statusMessage = 'Recording shortcut did not start';
     errorMessage = message;
     notifyListeners();
   }
@@ -852,17 +852,17 @@ class RecorderController extends ChangeNotifier {
     if (!_recordingShortcutPending || _recordingShortcutStarting) return null;
     if (recording) {
       _finishRecordingShortcut();
-      statusMessage = '录音中';
+      statusMessage = 'Recording';
       notifyListeners();
       return true;
     }
     if (!connected || !_ble.isConnected) return null;
     if (isWifiExportSession || isExporting) {
-      _failRecordingShortcut('正在导出录音，暂时无法开始新的录音');
+      _failRecordingShortcut('Wait for the audio export to finish before starting a new recording.');
       return false;
     }
     if (blocksRecordingControl) {
-      _failRecordingShortcut('设备正忙，请稍后再按一次操作按钮');
+      _failRecordingShortcut('The recorder is busy. Try the Action button again shortly.');
       return false;
     }
 
@@ -871,7 +871,7 @@ class RecorderController extends ChangeNotifier {
     try {
       final started = await _startRecordChecked();
       if (!started) {
-        statusMessage = '快捷录音未开始';
+        statusMessage = 'Recording shortcut did not start';
         notifyListeners();
       }
       return started;
@@ -1025,7 +1025,7 @@ class RecorderController extends ChangeNotifier {
         }),
       );
       statusMessage =
-          '实时录音已保存 ${s.path!.split('/').last}（${(s.bytesReceived / 1024).toStringAsFixed(1)} KB）';
+          'Live recording saved: ${s.path!.split('/').last} (${(s.bytesReceived / 1024).toStringAsFixed(1)} KB)';
       // Attach any live transcript we already have to this file card.
       final session = _sessionForReference(
         RecordingReference(fileId: s.fileId, path: s.path),
@@ -1143,15 +1143,15 @@ class RecorderController extends ChangeNotifier {
         !extractTranscriptSpeakers(
           normalizeSttText(raw),
         ).any((speaker) => speaker.id == id)) {
-      throw ArgumentError('说话人不存在');
+      throw ArgumentError('Speaker not found');
     }
 
     var alias = value.trim();
     alias = alias.replaceFirst(RegExp(r'[:：]\s*$'), '').trimRight();
-    if (alias.isEmpty) throw ArgumentError('请输入说话人姓名');
-    if (alias.runes.length > 40) throw ArgumentError('说话人姓名不能超过 40 个字符');
+    if (alias.isEmpty) throw ArgumentError('Enter a speaker name');
+    if (alias.runes.length > 40) throw ArgumentError('Speaker names must be 40 characters or fewer');
 
-    final defaultLabel = '说话人 $id';
+    final defaultLabel = 'Speaker $id';
     _setSpeakerAlias(speakerAliasesByPath, path, id, alias, defaultLabel);
     final fileId = fileIdFromPath(path);
     if (fileId != null) {
@@ -1175,7 +1175,7 @@ class RecorderController extends ChangeNotifier {
     String alias,
     String defaultLabel,
   ) {
-    if (alias == defaultLabel) {
+    if (alias == defaultLabel || alias == '说话人 $speakerId') {
       final aliases = aliasesByRecording[recording];
       aliases?.remove(speakerId);
       if (aliases?.isEmpty ?? false) aliasesByRecording.remove(recording);
@@ -1205,7 +1205,7 @@ class RecorderController extends ChangeNotifier {
     if (!_opusPcm.ensureStarted()) {
       _preferStreamStt = false;
       if (sonioxTranslationModeActive) {
-        transcriptError = '$_activeTranslationModeLabel无法启动实时音频解码';
+        transcriptError = '$_activeTranslationModeLabel could not start live audio decoding';
         notifyListeners();
       }
       return;
@@ -1254,7 +1254,7 @@ class RecorderController extends ChangeNotifier {
     if (config.provider == SttProvider.apple &&
         config.mode == SttDisplayMode.translation &&
         !config.appleTranslationReady) {
-      transcriptError = '请在设置中下载翻译语言';
+      transcriptError = 'Download the translation language in Settings';
       _snapshotLiveText();
       notifyListeners();
       // Recognition remains useful even if translation resources are missing.
@@ -1262,7 +1262,7 @@ class RecorderController extends ChangeNotifier {
     if (!_opusPcm.ensureStarted()) {
       _preferStreamStt = false;
       if (sonioxTranslationModeActive) {
-        transcriptError = '$_activeTranslationModeLabel无法启动实时音频解码';
+        transcriptError = '$_activeTranslationModeLabel could not start live audio decoding';
         notifyListeners();
       }
       return false;
@@ -1303,9 +1303,9 @@ class RecorderController extends ChangeNotifier {
           config.provider == SttProvider.apple &&
               config.mode == SttDisplayMode.translation &&
               !config.appleTranslationReady
-          ? '请在设置中下载翻译语言，下次录音生效'
+          ? 'Download the translation language in Settings. It will apply to the next recording.'
           : null;
-      statusMessage = '正在转写';
+      statusMessage = 'Transcribing';
       _snapshotLiveText();
       _flushPendingPcm();
       notifyListeners();
@@ -1318,7 +1318,7 @@ class RecorderController extends ChangeNotifier {
       _pendingPcm.clear();
       transcriptError = config.provider == SttProvider.apple
           ? _speechErrorMessage(e)
-          : '实时转写失败，可在录音保存后重试';
+          : 'Live transcription failed. Retry after the recording is saved.';
       _snapshotLiveText();
       if (identical(_sttStream, session)) _sttStream = null;
       if (identical(_sttStreamSub, subscription)) _sttStreamSub = null;
@@ -1444,7 +1444,7 @@ class RecorderController extends ChangeNotifier {
         }
         transcribing = false;
         streamingSttActive = false;
-        statusMessage = '转写完成';
+        statusMessage = 'Transcription complete';
         _snapshotLiveText();
         notifyListeners();
       case 'error':
@@ -1452,13 +1452,13 @@ class RecorderController extends ChangeNotifier {
             ? _speechErrorMessage(
                 PlatformException(code: e.error ?? 'processing_failed'),
               )
-            : '实时转写中断，可在录音保存后重试';
+            : 'Live transcription interrupted. Retry after the recording is saved.';
         streamingSttActive = false;
         _preferStreamStt = false;
         _snapshotLiveText();
         notifyListeners();
       case 'translationError':
-        transcriptError = '翻译失败，原文已保留；可在录音保存后重试';
+        transcriptError = 'Translation failed. The original text is preserved. Retry after the recording is saved.';
         _snapshotLiveText();
         notifyListeners();
       case 'closed':
@@ -1529,7 +1529,7 @@ class RecorderController extends ChangeNotifier {
     } catch (e) {
       debugPrint('[STT] stream finish: $e');
       if (revision == _sttLifecycleRevision && recordingSession != null) {
-        transcriptError = '部分处理未完成，可在录音详情中重试';
+        transcriptError = 'Some processing did not finish. Retry from the recording details.';
         _snapshotLiveText();
         _saveLiveRecording(recordingSession, path: bindPath);
       }
@@ -1638,7 +1638,7 @@ class RecorderController extends ChangeNotifier {
       (translationModeActive || communicationModeActive);
 
   String get _activeTranslationModeLabel =>
-      translationModeActive ? '翻译模式' : '交流模式';
+      translationModeActive ? 'Translation mode' : 'Conversation mode';
 
   bool get isCommunicationLiveSession =>
       communicationModeActive && isLiveSession;
@@ -1776,7 +1776,7 @@ class RecorderController extends ChangeNotifier {
     if (_fileJobKey != null && _fileJobProvider == SttProvider.apple) {
       _fileJobRevision++;
       if (_fileJobKey != null) {
-        _recordingErrors[_fileJobKey!] = '处理因录音暂停，可在录音结束后重试';
+        _recordingErrors[_fileJobKey!] = 'Processing paused because recording started. Retry when recording finishes.';
       }
       _fileCancellation = _appleSpeech.cancelFileProcessing();
       _fileJobKey = null;
@@ -1791,8 +1791,8 @@ class RecorderController extends ChangeNotifier {
     transcribing = _fileJobKey != null;
     if (config.enabled && !_isConfigured(config)) {
       transcriptError = config.provider == SttProvider.apple
-          ? '请在设置中选择并下载录音语言，下次录音生效'
-          : '请在设置中配置 ${config.provider.label}，下次录音生效';
+          ? 'Choose and download the recording language in Settings. It will apply to the next recording.'
+          : 'Configure ${config.provider.label} in Settings. It will apply to the next recording.';
       _currentRecording?.error = transcriptError;
     }
     _resetTranslationTurns();
@@ -1837,7 +1837,7 @@ class RecorderController extends ChangeNotifier {
   }) async {
     final view = recordingView(ref);
     if (view.path == null) {
-      _recordingErrors[_referenceKey(ref)] = '请先下载录音';
+      _recordingErrors[_referenceKey(ref)] = 'Download the recording first';
       notifyListeners();
       return;
     }
@@ -1868,7 +1868,7 @@ class RecorderController extends ChangeNotifier {
     final key = _recordingKey(path: path);
     if (fileProcessingBusy ||
         _isRecordingAudioLocked(fileIdFromPath(path), path)) {
-      _recordingErrors[key] = '请在当前录音或处理结束后重试';
+      _recordingErrors[key] = 'Wait for the current recording or processing to finish, then try again.';
       notifyListeners();
       return;
     }
@@ -1876,8 +1876,8 @@ class RecorderController extends ChangeNotifier {
         ? config.sourceLanguage.isEmpty
         : !_isConfigured(config)) {
       _recordingErrors[key] = config.provider == SttProvider.apple
-          ? '请选择录音语言'
-          : '请在设置中配置 ${config.provider.label}';
+          ? 'Choose the recording language'
+          : 'Configure ${config.provider.label} in Settings';
       notifyListeners();
       return;
     }
@@ -1886,7 +1886,7 @@ class RecorderController extends ChangeNotifier {
       try {
         await _mossJobs.enqueue(key, path, key: config.mossKey, retry: true);
       } catch (_) {
-        _recordingErrors[key] = '无法保存转写任务，请检查存储空间后重试';
+        _recordingErrors[key] = 'Cannot save the transcription job. Check available storage and try again.';
       }
       notifyListeners();
       return;
@@ -1933,7 +1933,7 @@ class RecorderController extends ChangeNotifier {
       );
       if (_disposed || revision != _fileJobRevision) return;
       if (result.text.trim().isEmpty) {
-        _recordingErrors[key] = '未识别到语音，可重试';
+        _recordingErrors[key] = 'No speech detected. Try again.';
       } else {
         final currentPath =
             recordingView(RecordingReference(path: path)).path ?? path;
@@ -1945,7 +1945,7 @@ class RecorderController extends ChangeNotifier {
               ? config.sourceLanguage
               : result.language ?? config.sourceLanguage,
         );
-        statusMessage = '转写已保存';
+        statusMessage = 'Transcript saved';
         // Refresh a closed live route without retaining an obsolete error.
         final session = _sessionForReference(
           RecordingReference(path: currentPath),
@@ -1956,7 +1956,7 @@ class RecorderController extends ChangeNotifier {
       if (!_disposed && revision == _fileJobRevision) {
         _recordingErrors[key] =
             error is PlatformException && error.code == 'resources_missing'
-            ? '请下载所选录音语言后重试'
+            ? 'Download the selected recording language, then try again.'
             : _speechErrorMessage(error);
       }
     } finally {
@@ -1991,7 +1991,7 @@ class RecorderController extends ChangeNotifier {
     final view = recordingView(ref);
     final key = _referenceKey(ref);
     if (fileProcessingBusy || view.audioLocked) {
-      _recordingErrors[key] = '请在当前录音或处理结束后重试';
+      _recordingErrors[key] = 'Wait for the current recording or processing to finish, then try again.';
       notifyListeners();
       return;
     }
@@ -2003,7 +2003,7 @@ class RecorderController extends ChangeNotifier {
             : view.sourceLanguage!);
     final target = targetLanguage ?? translationTargetLanguage;
     if (source.isEmpty) {
-      _recordingErrors[key] = '请在设置中选择录音语言';
+      _recordingErrors[key] = 'Choose the recording language in Settings';
       notifyListeners();
       return;
     }
@@ -2210,7 +2210,7 @@ class RecorderController extends ChangeNotifier {
   void _clearPlayingStatus() {
     final m = statusMessage;
     if (m == null) return;
-    if (m.startsWith('正在播放') || m.startsWith('正在准备播放')) {
+    if (m.startsWith('Playing') || m.startsWith('Preparing playback')) {
       statusMessage = null;
     }
   }
@@ -2255,9 +2255,9 @@ class RecorderController extends ChangeNotifier {
 
   String transcriptLanguage = 'auto';
   SttDisplayMode sttMode = SttDisplayMode.transcription;
-  String translationTargetLanguage = 'zh';
-  String ownerLanguage = 'zh';
-  String guestLanguage = 'en';
+  String translationTargetLanguage = 'en';
+  String ownerLanguage = 'en';
+  String guestLanguage = 'zh';
   List<SttTranslationTurn> translationTurns = const [];
   SttSourceChunk? pendingTranslationSource;
   List<SttTranslationTurn> ownerTranslationTurns = const [];
@@ -2511,12 +2511,12 @@ class RecorderController extends ChangeNotifier {
     _scanTimeoutTimer?.cancel();
     errorMessage = null;
     phase = AppPhase.scanning;
-    statusMessage = '正在检查蓝牙…';
+    statusMessage = 'Checking Bluetooth…';
     notifyListeners();
     try {
       final saved = bound ? lastKnownDevice : null;
       if (saved != null && await _ble.isD3200ConnectedToSystem(saved.id)) {
-        statusMessage = '正在恢复 ${saved.displayName} 的连接…';
+        statusMessage = 'Reconnecting to ${saved.displayName}…';
         notifyListeners();
         await connect(saved);
         if (connected) return;
@@ -2525,11 +2525,11 @@ class RecorderController extends ChangeNotifier {
         // normal scan without leaving the failed direct-connect error visible.
         errorMessage = null;
         phase = AppPhase.scanning;
-        statusMessage = '正在检查蓝牙…';
+        statusMessage = 'Checking Bluetooth…';
         notifyListeners();
       }
       await _ble.startScan(timeout: _bleScanTimeout);
-      statusMessage = '正在扫描 soundcore Work（D3200）…';
+      statusMessage = 'Scanning for soundcore Work (D3200)…';
       notifyListeners();
       if (!connected && phase == AppPhase.scanning) {
         // FlutterBluePlus stops its native scan when the timeout elapses, but
@@ -2560,7 +2560,7 @@ class RecorderController extends ChangeNotifier {
     await _ble.stopScan();
     if (!connected) phase = AppPhase.idle;
     statusMessage = devices.isEmpty && adsSeen > 0
-        ? '已见 $adsSeen 条 BLE 广播，无匹配 D3200 — 请重启录音豆后重试'
+        ? 'Detected $adsSeen BLE advertisements but no D3200. Restart the recorder and try again.'
         : null;
     notifyListeners();
   }
@@ -2587,7 +2587,7 @@ class RecorderController extends ChangeNotifier {
         : _boundReconnectDelays.length - 1;
     final delay = _boundReconnectDelays[index];
     _boundReconnectAttempt++;
-    statusMessage = '未找到已绑定设备，${delay.inSeconds} 秒后自动重试…';
+    statusMessage = 'Bound recorder not found. Retrying in ${delay.inSeconds} seconds…';
     notifyListeners();
     _boundReconnectTimer = Timer(delay, () {
       _boundReconnectTimer = null;
@@ -2606,7 +2606,7 @@ class RecorderController extends ChangeNotifier {
   Future<void> connect(ScannedDevice d) async {
     // Single-flight: ignore extra taps while connecting (or BLE layer busy).
     if (phase == AppPhase.connecting || _ble.isConnecting) {
-      statusMessage = '正在连接…';
+      statusMessage = 'Connecting…';
       notifyListeners();
       return;
     }
@@ -2621,7 +2621,7 @@ class RecorderController extends ChangeNotifier {
     errorMessage = null;
     activeDevice = d;
     phase = AppPhase.connecting;
-    statusMessage = '正在连接 ${d.displayName}…';
+    statusMessage = 'Connecting to ${d.displayName}…';
     connected = false;
     notifyListeners();
     // Start while the activity is visible. Android 12+ restricts launching a
@@ -2636,7 +2636,7 @@ class RecorderController extends ChangeNotifier {
       await BackgroundSyncService.start();
       connected = true;
       phase = AppPhase.ready;
-      statusMessage = '已连接';
+      statusMessage = 'Connected';
       lastKnownDevice = d;
       // D3200 treats the first successful GATT connection as ownership: after
       // connecting it stops discoverable advertising to other hosts even when
@@ -2670,11 +2670,11 @@ class RecorderController extends ChangeNotifier {
         await _maybeStartAutoRealtime(reason: 'connected');
       }
       if (shortcutResult == false) {
-        statusMessage = '快捷录音未开始';
-        errorMessage = shortcutFailure ?? '无法开始录音';
+        statusMessage = 'Recording shortcut did not start';
+        errorMessage = shortcutFailure ?? 'Cannot start recording';
         notifyListeners();
       } else if (shortcutResult == true && recording) {
-        statusMessage = '录音中';
+        statusMessage = 'Recording';
         notifyListeners();
       }
     } catch (e) {
@@ -2736,7 +2736,7 @@ class RecorderController extends ChangeNotifier {
 
   /// Display name for Device tab (live or last known).
   String get displayDeviceName =>
-      activeDevice?.displayName ?? lastKnownDevice?.displayName ?? '设备';
+      activeDevice?.displayName ?? lastKnownDevice?.displayName ?? 'Recorder';
 
   /// Snapshot used when offline.
   ScannedDevice? get displayDevice => activeDevice ?? lastKnownDevice;
@@ -2753,7 +2753,7 @@ class RecorderController extends ChangeNotifier {
         info?.boxMac ??
         activeDevice?.id ??
         'unknown';
-    statusMessage = '正在准备设备…';
+    statusMessage = 'Preparing the recorder…';
     phase = AppPhase.busy;
     notifyListeners();
 
@@ -2768,14 +2768,14 @@ class RecorderController extends ChangeNotifier {
       await _ble.writeCommand(DeviceCommands.notifyEncryptPublicKey(pub));
       final ok = await _encryptCompleter!.future.timeout(timeout);
       encryptReady = ok;
-      statusMessage = ok ? '设备已就绪' : '设备准备失败，请重新连接';
+      statusMessage = ok ? 'Recorder ready' : 'Recorder setup failed. Reconnect and try again.';
       phase = AppPhase.ready;
       notifyListeners();
       return ok;
     } on TimeoutException {
       encryptReady = false;
-      errorMessage = '设备准备超时，请重新连接';
-      statusMessage = '设备准备超时，请重新连接';
+      errorMessage = 'Recorder setup timed out. Reconnect and try again.';
+      statusMessage = 'Recorder setup timed out. Reconnect and try again.';
       phase = AppPhase.ready;
       notifyListeners();
       return false;
@@ -2823,13 +2823,13 @@ class RecorderController extends ChangeNotifier {
     );
     if (payload == null) {
       authState = DeviceAuthState.failed;
-      errorMessage = '绑定密钥格式无效';
+      errorMessage = 'Invalid binding key format';
       notifyListeners();
       return false;
     }
 
     authState = DeviceAuthState.authenticating;
-    statusMessage = '正在进行设备认证…';
+    statusMessage = 'Authenticating the recorder…';
     errorMessage = null;
     phase = AppPhase.busy;
     notifyListeners();
@@ -2850,7 +2850,7 @@ class RecorderController extends ChangeNotifier {
       final code = await _authCompleter!.future.timeout(timeout);
       if (code == 0x00) {
         authState = DeviceAuthState.authenticated;
-        statusMessage = '设备已认证';
+        statusMessage = 'Recorder authenticated';
         errorMessage = null;
         phase = AppPhase.ready;
         notifyListeners();
@@ -2858,27 +2858,27 @@ class RecorderController extends ChangeNotifier {
       }
       if (code == 0xFD) {
         authState = DeviceAuthState.noBindingKey;
-        statusMessage = '设备未保存绑定密钥';
-        errorMessage = '设备未保存绑定密钥（0xFD），请在设备页执行密钥绑定';
+        statusMessage = 'No binding key is stored on the recorder';
+        errorMessage = 'No binding key is stored on the recorder (0xFD). Use key binding on the Device page.';
       } else if (code == 0xFF) {
         authState = DeviceAuthState.failed;
-        statusMessage = '设备认证失败';
-        errorMessage = '设备认证被拒绝（0xFF）：绑定密钥不匹配或设备时钟偏差过大';
+        statusMessage = 'Recorder authentication failed';
+        errorMessage = 'Recorder authentication rejected (0xFF). The binding key does not match or the recorder clock is too far out of sync.';
       } else {
         authState = DeviceAuthState.failed;
         final hex = code == null
-            ? '无响应'
+            ? 'No response'
             : '0x${code.toRadixString(16).padLeft(2, '0').toUpperCase()}';
-        statusMessage = '设备认证失败';
-        errorMessage = '设备认证失败（$hex）';
+        statusMessage = 'Recorder authentication failed';
+        errorMessage = 'Recorder authentication failed ($hex)';
       }
       phase = AppPhase.ready;
       notifyListeners();
       return false;
     } on TimeoutException {
       authState = DeviceAuthState.failed;
-      statusMessage = '设备认证超时';
-      errorMessage = '设备认证超时，当前固件可能不支持 0B/8B 或连接已中断';
+      statusMessage = 'Recorder authentication timed out';
+      errorMessage = 'Recorder authentication timed out. This firmware may not support 0B/8B, or the connection was lost.';
       phase = AppPhase.ready;
       notifyListeners();
       return false;
@@ -2905,7 +2905,7 @@ class RecorderController extends ChangeNotifier {
     bool authenticateNow = true,
   }) async {
     if (!creds.isValid) {
-      errorMessage = 'Account ID 或 32 字节绑定密钥格式无效';
+      errorMessage = 'Invalid Account ID or 32-byte binding key format';
       notifyListeners();
       return false;
     }
@@ -2934,13 +2934,13 @@ class RecorderController extends ChangeNotifier {
     if (_persistAuth) {
       await DeviceStore.clearAuth();
     }
-    statusMessage = '已清除绑定密钥';
+    statusMessage = 'Binding key cleared';
     notifyListeners();
   }
 
   Future<bool> _sendChecked(List<int> frame, {String? label}) async {
     if (!_ble.isConnected) {
-      errorMessage = '未连接';
+      errorMessage = 'Not connected';
       notifyListeners();
       return false;
     }
@@ -2967,7 +2967,7 @@ class RecorderController extends ChangeNotifier {
   }
 
   Future<void> refreshInfo({bool silent = false}) =>
-      _send(DeviceCommands.getDeviceInfo(), label: silent ? null : '正在获取设备信息…');
+      _send(DeviceCommands.getDeviceInfo(), label: silent ? null : 'Getting recorder information…');
 
   Timer? _batteryPollTimer;
 
@@ -2997,7 +2997,7 @@ class RecorderController extends ChangeNotifier {
     await refreshInfo(silent: true);
   }
 
-  Future<void> syncTime() => _send(DeviceCommands.syncTime(), label: '正在同步时钟…');
+  Future<void> syncTime() => _send(DeviceCommands.syncTime(), label: 'Syncing the clock…');
 
   Future<void> startRecord() async {
     await _startRecordChecked();
@@ -3009,7 +3009,7 @@ class RecorderController extends ChangeNotifier {
     await _yieldAutoTransfer();
     final sent = await _sendChecked(
       DeviceCommands.startRecord(),
-      label: '正在开始录音…',
+      label: 'Starting recording…',
     );
     if (!sent) return false;
     // Optimistic; device will confirm via 0x18/0x82 or 1A06.
@@ -3020,7 +3020,7 @@ class RecorderController extends ChangeNotifier {
   Future<void> pauseRecord() async {
     final sent = await _sendChecked(
       DeviceCommands.pauseRecord(),
-      label: '正在暂停录音…',
+      label: 'Pausing recording…',
     );
     if (!sent) return;
     // Optimistic; device will confirm via 0x18/0x82 status 0/2.
@@ -3093,7 +3093,7 @@ class RecorderController extends ChangeNotifier {
       // New take: re-enable PCM stream STT (may have fallen back last session).
       _preferStreamStt = true;
       pcmFramesDecoded = 0;
-      statusMessage = fileId != null && fileId > 0 ? '录音中 · 文件 $fileId' : '录音中';
+      statusMessage = fileId != null && fileId > 0 ? 'Recording · File $fileId' : 'Recording';
       // The current recording always streams live over BLE — transcription
       // depends on it. `autoRealtime` ("自动传输") only gates catching up on
       // already-finished, un-exported recordings (see _autoTransferMissingFiles).
@@ -3115,9 +3115,9 @@ class RecorderController extends ChangeNotifier {
       if (status == 0) _currentRecording?.ended = true;
       _currentRecording?.finalizing =
           status == 0 && (realtimeState.active || _sttStream != null);
-      final label = status == 2 ? '已暂停' : '已停止录音';
+      final label = status == 2 ? 'Paused' : 'Recording stopped';
       if (durationSec != null && durationSec > 0) {
-        statusMessage = '$label（${durationSec}s）';
+        statusMessage = '$label (${durationSec}s)';
       } else {
         statusMessage = label;
       }
@@ -3176,7 +3176,7 @@ class RecorderController extends ChangeNotifier {
       }
     }
     // Packet handler will call _kickRealtimeFromFileList when list arrives.
-    statusMessage = recordingNow ? '实时传输：等待当前录音文件…' : '正在检查未导出录音…';
+    statusMessage = recordingNow ? 'Live transfer: waiting for the current recording…' : 'Checking for recordings to download…';
     notifyListeners();
     debugPrint('[Realtime] arm auto stream ($reason)');
   }
@@ -3199,7 +3199,7 @@ class RecorderController extends ChangeNotifier {
 
     if (fileId == null || fileId <= 0) {
       if (recording || info?.recording == true) {
-        statusMessage = '等待录音开始…';
+        statusMessage = 'Waiting for recording to start…';
         notifyListeners();
       }
       return;
@@ -3210,10 +3210,10 @@ class RecorderController extends ChangeNotifier {
     unawaited(() async {
       try {
         await _startCurrentRecordingTransfer(fileId!);
-        statusMessage = '正在接收录音…';
+        statusMessage = 'Receiving recording…';
         notifyListeners();
       } catch (e) {
-        errorMessage = '无法接收录音，请重新连接设备';
+        errorMessage = 'Cannot receive the recording. Reconnect the recorder.';
         notifyListeners();
       }
     }());
@@ -3270,7 +3270,7 @@ class RecorderController extends ChangeNotifier {
     _fileRefreshTimeout = Timer(const Duration(seconds: 20), () {
       _loadingFileListPages = false;
       _fileListPageTimeout?.cancel();
-      errorMessage = '刷新超时，请下拉重试';
+      errorMessage = 'Refresh timed out. Pull down to try again.';
       _completeFileRefresh();
       notifyListeners();
     });
@@ -3284,7 +3284,7 @@ class RecorderController extends ChangeNotifier {
         }
       } catch (_) {
         if (!identical(_fileRefreshDone, done)) return;
-        errorMessage = '刷新失败，请下拉重试';
+        errorMessage = 'Refresh failed. Pull down to try again.';
         _loadingFileListPages = false;
         _completeFileRefresh();
         notifyListeners();
@@ -3310,7 +3310,7 @@ class RecorderController extends ChangeNotifier {
     // subsequent pages whenever a response contains the full 10 entries.
     return _send(
       DeviceCommands.listFilesWithEndTime(page: _fileListPage),
-      label: '正在获取录音列表…',
+      label: 'Getting recordings…',
     );
   }
 
@@ -3318,7 +3318,7 @@ class RecorderController extends ChangeNotifier {
     _fileListPageTimeout?.cancel();
     if (!_loadingFileListPages) {
       files = _sortFilesNewestFirst(list.files);
-      statusMessage = '${files.length} 条录音';
+      statusMessage = '${files.length} recordings';
       _kickRealtimeFromFileList(list);
       _scheduleAutoTransferMissing();
       return;
@@ -3336,7 +3336,7 @@ class RecorderController extends ChangeNotifier {
     if (list.fileCount == 10) {
       _fileListPage++;
       final requestedPage = _fileListPage;
-      statusMessage = '正在获取录音列表…（${files.length} 条）';
+      statusMessage = 'Getting recordings… (${files.length})';
       notifyListeners();
       unawaited(
         Future<void>.delayed(const Duration(milliseconds: 50), () async {
@@ -3354,13 +3354,13 @@ class RecorderController extends ChangeNotifier {
               }
               _loadingFileListPages = false;
               statusMessage =
-                  '${files.length} 条录音（第 ${requestedPage + 1} 页无响应）';
+                  '${files.length} recordings (no response for page ${requestedPage + 1})';
               _completeFileRefresh();
               notifyListeners();
             });
           } catch (error) {
             _loadingFileListPages = false;
-            errorMessage = '无法获取全部录音，请刷新重试';
+            errorMessage = 'Cannot get all recordings. Refresh and try again.';
             _completeFileRefresh();
             notifyListeners();
           }
@@ -3370,7 +3370,7 @@ class RecorderController extends ChangeNotifier {
     }
 
     _loadingFileListPages = false;
-    statusMessage = '${files.length} 条录音';
+    statusMessage = '${files.length} recordings';
     _completeFileRefresh();
     _kickRealtimeFromFileList(list);
     _scheduleAutoTransferMissing();
@@ -3417,7 +3417,7 @@ class RecorderController extends ChangeNotifier {
       final missing = ExportCatalog.unexportedNewestFirst(files, completeIds);
       if (_shouldYieldAutoTransfer) return;
       if (missing.isEmpty) {
-        statusMessage = '已导出录音已是最新';
+        statusMessage = 'Downloaded recordings are up to date';
         return;
       }
 
@@ -3431,7 +3431,7 @@ class RecorderController extends ChangeNotifier {
         String progressMessage([String progress = '']) {
           final deviceIds = files.map((file) => file.fileId).toSet();
           final completed = deviceIds.intersection(completeIds).length;
-          return '自动传输 $completed/${deviceIds.length}$progress · ${file.title}';
+          return 'Auto transfer $completed/${deviceIds.length}$progress · ${file.title}';
         }
 
         var lastProgressAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -3474,14 +3474,14 @@ class RecorderController extends ChangeNotifier {
       }
 
       if (failed.isNotEmpty) {
-        errorMessage = '有 ${failed.length} 条录音自动传输失败，刷新后将重试';
+        errorMessage = 'Auto transfer failed for ${failed.length} recordings. Refresh to retry.';
       }
       if (!_autoTransferYieldRequested) {
         statusMessage = exported > 0
-            ? '已自动传输 $exported 条录音'
+            ? 'Automatically transferred $exported recordings'
             : failed.isEmpty
             ? statusMessage
-            : '自动传输未完成';
+            : 'Auto transfer incomplete';
       }
     } finally {
       _autoDownloadingFileId = null;
@@ -3511,17 +3511,17 @@ class RecorderController extends ChangeNotifier {
   Future<void> downloadFileOverBle(OfflineFileEntry file) async {
     if (_liveProcessing ||
         _isRecordingAudioLocked(file.fileId, localPathFor(file.fileId))) {
-      errorMessage = '录音保存后再下载';
+      errorMessage = 'Wait for the recording to be saved before downloading';
       notifyListeners();
       return;
     }
     if (!connected || !_ble.isConnected) {
-      errorMessage = '请先通过 BLE 连接';
+      errorMessage = 'Connect through Bluetooth first';
       notifyListeners();
       return;
     }
     if (!canDownloadOverBle) {
-      errorMessage = '当前传输结束后再下载';
+      errorMessage = 'Wait for the current transfer to finish before downloading';
       notifyListeners();
       return;
     }
@@ -3529,14 +3529,14 @@ class RecorderController extends ChangeNotifier {
     downloadingFileId = file.fileId;
     phase = AppPhase.busy;
     errorMessage = null;
-    statusMessage = '正在下载 ${file.title}…';
+    statusMessage = 'Downloading ${file.title}…';
     notifyListeners();
     var lastProgressAt = DateTime.fromMillisecondsSinceEpoch(0);
     try {
       await _yieldAutoTransfer();
       // The auto transfer may have finished this file while yielding.
       if ((await _completeLocalExportIds([file])).contains(file.fileId)) {
-        statusMessage = '已下载 ${file.title}';
+        statusMessage = 'Downloaded ${file.title}';
         return;
       }
       if (!encryptReady) await establishEncryptSession();
@@ -3556,18 +3556,18 @@ class RecorderController extends ChangeNotifier {
           final progress = expected > 0
               ? ' ${(received * 100 / expected).clamp(0, 100).floor()}%'
               : '';
-          statusMessage = '正在下载$progress · ${file.title}';
+          statusMessage = 'Downloading$progress · ${file.title}';
           notifyListeners();
         },
       );
       final path = await _convertExportToWav(rawPath, register: false);
       _registerExportedPaths([path]);
-      statusMessage = '已下载 ${file.title}';
+      statusMessage = 'Downloaded ${file.title}';
     } on BleFilePullCancelled {
-      statusMessage = '已取消下载';
+      statusMessage = 'Download cancelled';
     } catch (e) {
-      errorMessage = '下载失败，请重新连接设备后重试';
-      statusMessage = '下载失败';
+      errorMessage = 'Download failed. Reconnect the recorder and try again.';
+      statusMessage = 'Download failed';
     } finally {
       downloadingFileId = null;
       phase = connected ? AppPhase.ready : AppPhase.idle;
@@ -3671,7 +3671,7 @@ class RecorderController extends ChangeNotifier {
         await destination.create(recursive: true);
       }
     } catch (e) {
-      return (audios: 0, transcripts: 0, failed: ['无法写入所选文件夹，请更换位置后重试']);
+      return (audios: 0, transcripts: 0, failed: ['Cannot write to the selected folder. Choose a different location.']);
     }
 
     for (final path in paths.toSet()) {
@@ -3679,7 +3679,7 @@ class RecorderController extends ChangeNotifier {
       final name = p.basename(path);
       try {
         _requireFinishedRecording(path);
-        if (!await source.exists()) throw StateError('录音文件不存在');
+        if (!await source.exists()) throw StateError('Recording file not found');
         final audioTarget = p.join(destination.path, name);
         if (!p.equals(p.absolute(path), p.absolute(audioTarget))) {
           await source.copy(audioTarget);
@@ -3700,13 +3700,13 @@ class RecorderController extends ChangeNotifier {
           transcripts++;
         }
       } catch (e) {
-        failed.add('$name：无法保存，请重试');
+        failed.add('$name: Could not save. Try again.');
       }
     }
 
     statusMessage = failed.isEmpty
-        ? '已另存 $audios 个录音、$transcripts 份转写'
-        : '另存完成：$audios 个录音，${failed.length} 个失败';
+        ? 'Saved $audios recordings and $transcripts transcripts'
+        : 'Save complete: $audios recordings saved, ${failed.length} failed';
     errorMessage = failed.isEmpty ? null : failed.join('\n');
     notifyListeners();
     return (audios: audios, transcripts: transcripts, failed: failed);
@@ -3760,7 +3760,7 @@ class RecorderController extends ChangeNotifier {
       try {
         _requireFinishedRecording(path);
         if (_fileJobKey == _recordingKey(path: path)) {
-          throw StateError('处理完成后再删除');
+          throw StateError('Wait for processing to finish before deleting');
         }
         if (playingPath == path || (id != null && playingFileId == id)) {
           await stopPlayback();
@@ -3794,7 +3794,7 @@ class RecorderController extends ChangeNotifier {
         removed.add(path);
         deleted++;
       } catch (error) {
-        failed.add('${p.basename(path)}：无法删除，请稍后重试');
+        failed.add('${p.basename(path)}: Could not delete. Try again later.');
       }
     }
 
@@ -3810,8 +3810,8 @@ class RecorderController extends ChangeNotifier {
     }
     await _persistTranscripts();
     statusMessage = failed.isEmpty
-        ? '已删除 $deleted 个本地录音'
-        : '已删除 $deleted 个录音，${failed.length} 个失败';
+        ? 'Deleted $deleted local recordings'
+        : 'Deleted $deleted recordings; ${failed.length} failed';
     errorMessage = failed.isEmpty ? null : failed.join('\n');
     notifyListeners();
     return (deleted: deleted, failed: failed);
@@ -3819,21 +3819,21 @@ class RecorderController extends ChangeNotifier {
 
   Future<String> renameLocalExport(String path, String label) async {
     _requireFinishedRecording(path);
-    if (_fileJobKey == _recordingKey(path: path)) throw StateError('处理完成后再重命名');
+    if (_fileJobKey == _recordingKey(path: path)) throw StateError('Wait for processing to finish before renaming');
     final mossJob = _mossJobs.active;
     if (mossJob?.recordingKey == _recordingKey(path: path) &&
         (mossJob?.stage == MossJobStage.queued ||
             mossJob?.stage == MossJobStage.uploadUnknown)) {
-      throw StateError('上传完成后再重命名');
+      throw StateError('Wait for the upload to finish before renaming');
     }
     final source = File(path);
-    if (!await source.exists()) throw StateError('文件不存在');
+    if (!await source.exists()) throw StateError('File not found');
 
     final targetName = ExportCatalog.renamedFileName(path, label);
     final targetPath = p.join(p.dirname(path), targetName);
     if (targetPath == path) return path;
     final target = File(targetPath);
-    if (await target.exists()) throw StateError('同名文件已存在');
+    if (await target.exists()) throw StateError('A file with this name already exists');
 
     final id = ExportCatalog.fileIdFromPath(path);
     if (playingPath == path || (id != null && playingFileId == id)) {
@@ -3864,7 +3864,7 @@ class RecorderController extends ChangeNotifier {
     if (expandedLocalPath == path) expandedLocalPath = targetPath;
     await _persistTranscripts();
 
-    statusMessage = '已重命名为 $targetName';
+    statusMessage = 'Renamed to $targetName';
     errorMessage = null;
     notifyListeners();
     return targetPath;
@@ -3918,7 +3918,7 @@ class RecorderController extends ChangeNotifier {
       final wavPath = await conversion;
       if (register) {
         _registerExportedPaths([wavPath]);
-        if (errorMessage == '无法准备播放，录音已保留，请重试') {
+        if (errorMessage == 'Cannot prepare playback. The recording is preserved. Try again.') {
           errorMessage = null;
         }
         notifyListeners();
@@ -3930,7 +3930,7 @@ class RecorderController extends ChangeNotifier {
       if (conversionFailures != null) {
         conversionFailures.add(failure);
       } else {
-        errorMessage = '无法准备播放，录音已保留，请重试';
+        errorMessage = 'Cannot prepare playback. The recording is preserved. Try again.';
         notifyListeners();
       }
       return path;
@@ -3943,11 +3943,11 @@ class RecorderController extends ChangeNotifier {
 
   Future<void> deleteFile(int fileId) async {
     if (_isRecordingAudioLocked(fileId, localPathFor(fileId))) {
-      errorMessage = '录音保存后再删除';
+      errorMessage = 'Wait for the recording to be saved before deleting';
       notifyListeners();
       return;
     }
-    await _send(DeviceCommands.deleteFile(fileId), label: '正在删除文件…');
+    await _send(DeviceCommands.deleteFile(fileId), label: 'Deleting file…');
   }
 
   Future<int> deleteSelectedDeviceFiles() async {
@@ -3962,7 +3962,7 @@ class RecorderController extends ChangeNotifier {
     notifyListeners();
     try {
       for (var i = 0; i < ids.length; i++) {
-        statusMessage = '正在删除 ${i + 1}/${ids.length}…';
+        statusMessage = 'Deleting ${i + 1}/${ids.length}…';
         notifyListeners();
         await _ble.writeCommand(DeviceCommands.deleteFile(ids[i]));
         deleted++;
@@ -3971,11 +3971,11 @@ class RecorderController extends ChangeNotifier {
       files.removeWhere((file) => ids.contains(file.fileId));
       selectedFileIds.clear();
       selecting = false;
-      statusMessage = '已删除 $deleted 个设备端录音';
+      statusMessage = 'Deleted $deleted recordings from the recorder';
       await Future<void>.delayed(const Duration(milliseconds: 250));
       await _ble.writeCommand(DeviceCommands.listFiles());
     } catch (error) {
-      errorMessage = '部分录音未删除，请刷新后重试';
+      errorMessage = 'Some recordings were not deleted. Refresh and try again.';
     } finally {
       phase = connected ? AppPhase.ready : AppPhase.idle;
       notifyListeners();
@@ -3998,7 +3998,7 @@ class RecorderController extends ChangeNotifier {
 
   Future<void> bindDevice() async {
     _pendingBindRequest = true;
-    await _send(DeviceCommands.bind(), label: '正在绑定…');
+    await _send(DeviceCommands.bind(), label: 'Binding…');
   }
 
   /// Firmware 03.56 / 03.66+ extended binding (`0B/87` with accountId +
@@ -4010,7 +4010,7 @@ class RecorderController extends ChangeNotifier {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     if (!_ble.isConnected) {
-      errorMessage = '未连接';
+      errorMessage = 'Not connected';
       notifyListeners();
       return false;
     }
@@ -4023,7 +4023,7 @@ class RecorderController extends ChangeNotifier {
         : email?.trim();
     _bindKeyCompleter = Completer<bool>();
 
-    statusMessage = '正在执行密钥绑定…';
+    statusMessage = 'Binding with key…';
     errorMessage = null;
     phase = AppPhase.busy;
     notifyListeners();
@@ -4042,7 +4042,7 @@ class RecorderController extends ChangeNotifier {
       final ok = await _bindKeyCompleter!.future.timeout(timeout);
       phase = AppPhase.ready;
       if (ok) {
-        statusMessage = '密钥绑定成功，正在认证…';
+        statusMessage = 'Key binding succeeded. Authenticating…';
         notifyListeners();
         final authed = await authenticateSession();
         if (authed) {
@@ -4052,15 +4052,15 @@ class RecorderController extends ChangeNotifier {
         }
         return authed;
       }
-      statusMessage = '密钥绑定失败';
-      errorMessage ??= '设备拒绝了密钥绑定（若已绑定官方 App，请先在官方 App 解绑，或改用导入绑定密钥）';
+      statusMessage = 'Key binding failed';
+      errorMessage ??= 'The recorder rejected key binding. If it is bound to the official app, unbind it there first or import its binding key.';
       notifyListeners();
       return false;
     } on TimeoutException {
       _crypto.clearBindSession();
       phase = AppPhase.ready;
-      statusMessage = '密钥绑定超时';
-      errorMessage = '等待设备 0B/88 响应超时（如设备需要按键确认，请按设备按键后重试）';
+      statusMessage = 'Key binding timed out';
+      errorMessage = 'Timed out waiting for the recorder response (0B/88). If confirmation is required, press the recorder button and try again.';
       notifyListeners();
       return false;
     } catch (e) {
@@ -4080,14 +4080,14 @@ class RecorderController extends ChangeNotifier {
   Future<void> unbindDevice() async {
     _postBindFileRefreshTimer?.cancel();
     _pendingBindRequest = false;
-    await _send(DeviceCommands.unbind(), label: '正在解绑…');
+    await _send(DeviceCommands.unbind(), label: 'Unbinding…');
   }
 
   Future<void> resetDevice() =>
-      _send(DeviceCommands.resetDevice(), label: '正在恢复出厂…');
+      _send(DeviceCommands.resetDevice(), label: 'Restoring factory settings…');
 
   Future<void> setFindMy(bool on) =>
-      _send(DeviceCommands.setFindMy(on), label: on ? '正在开启查找…' : '正在关闭查找…');
+      _send(DeviceCommands.setFindMy(on), label: on ? 'Turning on Find My…' : 'Turning off Find My…');
 
   // ── Wi‑Fi batch export ────────────────────────────────────────────────
 
@@ -4101,13 +4101,13 @@ class RecorderController extends ChangeNotifier {
   /// Open device SoftAP and wait for IP:port. UI should then prompt join.
   Future<WifiEndpoint?> beginWifiExport() async {
     if (_liveProcessing) {
-      errorMessage = '录音保存后再导出';
+      errorMessage = 'Wait for the recording to be saved before exporting';
       notifyListeners();
       return null;
     }
     _wifiExportRun++;
     if (!_ble.isConnected) {
-      errorMessage = '请先通过 BLE 连接';
+      errorMessage = 'Connect through Bluetooth first';
       notifyListeners();
       return null;
     }
@@ -4121,7 +4121,7 @@ class RecorderController extends ChangeNotifier {
             )
             .toList();
     if (targets.isEmpty) {
-      errorMessage = selectedFileIds.isNotEmpty ? '所选录音均已导出' : '所有录音均已导出';
+      errorMessage = selectedFileIds.isNotEmpty ? 'All selected recordings have already been exported' : 'All recordings have already been exported';
       notifyListeners();
       return null;
     }
@@ -4129,19 +4129,19 @@ class RecorderController extends ChangeNotifier {
 
     errorMessage = null;
     phase = AppPhase.busy;
-    statusMessage = '正在准备下载…';
+    statusMessage = 'Preparing download…';
     notifyListeners();
 
     // Ensure ECDH session before SoftAP so file keys can be unwrapped.
     if (!encryptReady) {
       final ok = await establishEncryptSession();
       if (!ok) {
-        statusMessage = '录音暂时无法解密，请重新连接设备后重试';
+        statusMessage = 'Cannot decrypt the recording. Reconnect the recorder and try again.';
         notifyListeners();
       }
     }
 
-    statusMessage = '正在开启设备 Wi‑Fi…';
+    statusMessage = 'Starting recorder Wi-Fi…';
     notifyListeners();
 
     try {
@@ -4153,7 +4153,7 @@ class RecorderController extends ChangeNotifier {
           await _ble.disconnect();
         },
       );
-      statusMessage = '请连接 Wi‑Fi「${ep.ssid}」，然后点「继续导出」';
+      statusMessage = 'Connect to Wi-Fi "${ep.ssid}", then tap "Continue export"';
       // Stay "busy" while awaiting join so other ops don't collide.
       notifyListeners();
       return ep;
@@ -4171,7 +4171,7 @@ class RecorderController extends ChangeNotifier {
     final run = _wifiExportRun;
     final ep = exportProgress.endpoint;
     if (ep == null) {
-      const msg = '设备 Wi‑Fi 未就绪，请重新开始导出';
+      const msg = 'Recorder Wi-Fi is not ready. Start the export again.';
       errorMessage = msg;
       // The join sheet only reads exportProgress.error, not errorMessage —
       // without this it silently resets with no visible feedback.
@@ -4184,7 +4184,7 @@ class RecorderController extends ChangeNotifier {
     }
     final targets = _pendingExportTargets;
     if (targets.isEmpty) {
-      const msg = '未选择文件';
+      const msg = 'No files selected';
       errorMessage = msg;
       exportProgress = exportProgress.copyWith(
         phase: ExportPhase.error,
@@ -4195,7 +4195,7 @@ class RecorderController extends ChangeNotifier {
     }
 
     phase = AppPhase.busy;
-    statusMessage = encryptReady ? '正在通过 Wi‑Fi 传输并解密…' : '正在通过 Wi‑Fi 传输（原始密文）…';
+    statusMessage = encryptReady ? 'Transferring and decrypting over Wi-Fi…' : 'Transferring encrypted audio over Wi-Fi…';
     notifyListeners();
 
     try {
@@ -4216,14 +4216,14 @@ class RecorderController extends ChangeNotifier {
       _pendingExportTargets = [];
       phase = connected ? AppPhase.ready : AppPhase.idle;
       statusMessage = paths.isEmpty
-          ? '导出完成但无数据'
-          : '已导出 ${paths.length} 个文件'
-                '${encryptReady ? "（已解密）" : "（原始密文 — 无会话）"}';
+          ? 'Export finished with no data'
+          : 'Exported ${paths.length} files'
+                '${encryptReady ? " (decrypted)" : " (encrypted; no decryption session)"}';
       // WAV conversion runs per file after the transfer; surface failures
       // instead of silently leaving the raw .opus frame stream behind.
       errorMessage = conversionFailures.isEmpty
           ? null
-          : 'WAV 转码失败，已保留原始 Opus 帧：${conversionFailures.join("; ")}';
+          : 'WAV conversion failed. Raw Opus frames were kept: ${conversionFailures.join("; ")}';
       selecting = false;
       selectedFileIds.clear();
       notifyListeners();
@@ -4233,7 +4233,7 @@ class RecorderController extends ChangeNotifier {
       if (run != _wifiExportRun) return const [];
       errorMessage = e.toString();
       phase = connected ? AppPhase.ready : AppPhase.idle;
-      statusMessage = '导出失败';
+      statusMessage = 'Export failed';
       notifyListeners();
       _reconnectBleAfterWifiExport();
       return const [];
@@ -4273,21 +4273,21 @@ class RecorderController extends ChangeNotifier {
   /// to Ogg on demand for playback compatibility.
   Future<void> playExported(String path, {int? fileId}) async {
     if (_isRecordingAudioLocked(fileId ?? fileIdFromPath(path), path)) {
-      errorMessage = '录音保存后即可播放';
+      errorMessage = 'Playback is available once the recording is saved';
       notifyListeners();
       return;
     }
     try {
       final file = File(path);
       if (!await file.exists()) {
-        errorMessage = '找不到录音，请重新下载';
-        statusMessage = '无法播放';
+        errorMessage = 'Recording not found. Download it again.';
+        statusMessage = 'Cannot play audio';
         notifyListeners();
         return;
       }
       if (await file.length() == 0) {
-        errorMessage = '文件为空，无法播放';
-        statusMessage = '无法播放';
+        errorMessage = 'The file is empty and cannot be played';
+        statusMessage = 'Cannot play audio';
         notifyListeners();
         return;
       }
@@ -4304,13 +4304,13 @@ class RecorderController extends ChangeNotifier {
         return;
       }
       errorMessage = null;
-      statusMessage = '正在准备播放 ${path.split('/').last}…';
+      statusMessage = 'Preparing playback ${path.split('/').last}…';
       notifyListeners();
 
       final playPath = await OggOpus.ensurePlayable(path);
       final len = await File(playPath).length();
       if (len < 64) {
-        throw StateError('封装后的音频无效（${len}B）');
+        throw StateError('The packaged audio is invalid (${len}B)');
       }
 
       await _player.stop();
@@ -4328,12 +4328,12 @@ class RecorderController extends ChangeNotifier {
       await _player.play();
       final sec = duration.inMilliseconds / 1000.0;
       statusMessage = duration > Duration.zero
-          ? '正在播放 · ${sec.toStringAsFixed(1)}s'
-          : '正在播放 ${path.split('/').last}';
+          ? 'Playing · ${sec.toStringAsFixed(1)}s'
+          : 'Playing ${path.split('/').last}';
       notifyListeners();
     } catch (e) {
-      errorMessage = '无法播放录音，请重新下载后重试';
-      statusMessage = '无法播放';
+      errorMessage = 'Cannot play the recording. Download it again and retry.';
+      statusMessage = 'Cannot play audio';
       playingPath = null;
       playingFileId = null;
       isPlaying = false;
@@ -4359,12 +4359,12 @@ class RecorderController extends ChangeNotifier {
         await _player.play();
         final sec = duration.inMilliseconds / 1000.0;
         statusMessage = duration > Duration.zero
-            ? '正在播放 · ${sec.toStringAsFixed(1)}s'
-            : '正在播放';
+            ? 'Playing · ${sec.toStringAsFixed(1)}s'
+            : 'Playing';
       }
       notifyListeners();
     } catch (e) {
-      errorMessage = '无法控制播放，请重新打开录音';
+      errorMessage = 'Cannot control playback. Reopen the recording.';
       notifyListeners();
     }
   }
@@ -4385,7 +4385,7 @@ class RecorderController extends ChangeNotifier {
       position = target;
       notifyListeners();
     } catch (e) {
-      errorMessage = '无法跳转，请重试';
+      errorMessage = 'Cannot seek in this recording. Try again.';
       notifyListeners();
     }
   }
@@ -4395,7 +4395,7 @@ class RecorderController extends ChangeNotifier {
     try {
       await _player.setSpeed(speed);
     } catch (e) {
-      errorMessage = '无法更改播放速度，请重试';
+      errorMessage = 'Cannot change playback speed. Try again.';
     }
     notifyListeners();
   }
@@ -4418,7 +4418,7 @@ class RecorderController extends ChangeNotifier {
     await _wifi.cancel();
     _pendingExportTargets = [];
     phase = connected ? AppPhase.ready : AppPhase.idle;
-    statusMessage = '已取消导出';
+    statusMessage = 'Export cancelled';
     notifyListeners();
     _reconnectBleAfterWifiExport();
   }
@@ -4433,8 +4433,8 @@ class RecorderController extends ChangeNotifier {
     final s = exportProgress.ssid;
     final pw = exportProgress.password;
     if (s == null || pw == null) return;
-    await Clipboard.setData(ClipboardData(text: 'SSID：$s\n密码：$pw'));
-    statusMessage = '凭证已复制';
+    await Clipboard.setData(ClipboardData(text: 'SSID: $s\nPassword: $pw'));
+    statusMessage = 'Wi-Fi details copied';
     notifyListeners();
   }
 
@@ -4463,7 +4463,7 @@ class RecorderController extends ChangeNotifier {
         if (activeDevice != null) lastKnownDevice = activeDevice;
         unawaited(_persistDevice());
         statusMessage =
-            '麦克风 ${info?.battery ?? "—"}% · 充电盒 ${info?.boxBattery ?? "—"}%';
+            'Recorder ${info?.battery ?? "—"}% · Case ${info?.boxBattery ?? "—"}%';
         final hex = info?.rawHex ?? '';
         if (hex.isNotEmpty) {
           logs = [
@@ -4482,7 +4482,7 @@ class RecorderController extends ChangeNotifier {
           boxBattery: box,
         );
         lastKnownInfo = info;
-        statusMessage = '麦克风 $mic% · 充电盒 $box%';
+        statusMessage = 'Recorder $mic% · Case $box%';
         logs = [
           'BATT mic=$mic% (raw $micRaw) box=$box% (raw $boxRaw)',
           ...logs,
@@ -4496,7 +4496,7 @@ class RecorderController extends ChangeNotifier {
           boxCharging: boxChg,
         );
         lastKnownInfo = info;
-        statusMessage = micChg || boxChg ? '充电中…' : '未充电';
+        statusMessage = micChg || boxChg ? 'Charging…' : 'Not charging';
         // Charging transitions often don't include % — refresh full device info.
         unawaited(
           Future<void>.delayed(
@@ -4505,9 +4505,9 @@ class RecorderController extends ChangeNotifier {
           ),
         );
       } else if (p.cmdId == RxCmd.resetId) {
-        statusMessage = p.isSuccess ? '设备已重置' : '重置失败';
+        statusMessage = p.isSuccess ? 'Recorder reset' : 'Reset failed';
       } else if (p.cmdId == RxCmd.syncTimeId) {
-        statusMessage = p.isSuccess ? '时钟已同步' : '时钟同步失败';
+        statusMessage = p.isSuccess ? 'Clock synced' : 'Clock sync failed';
       }
     }
 
@@ -4520,16 +4520,16 @@ class RecorderController extends ChangeNotifier {
       // Keep the previous list: a refusal says nothing about what is stored.
       _fileListPageTimeout?.cancel();
       _loadingFileListPages = false;
-      statusMessage = '设备拒绝了录音列表请求';
+      statusMessage = 'The recorder rejected the file list request';
       errorMessage = authReady
-          ? '设备拒绝了录音列表请求，请重新认证或重新连接'
-          : '设备拒绝了录音列表请求，当前固件需要绑定密钥认证（请在「设备」页绑定或导入密钥）';
+          ? 'The recorder rejected the file list request. Authenticate or connect again.'
+          : 'The recorder rejected the file list request. This firmware requires a binding key. Bind or import a key on the Device page.';
       _completeFileRefresh();
     } else if (p.cmdType == RxCmd.transportType &&
         p.cmdId == RxCmd.fileListId) {
       final list = OfflineFileList.parse(p.payload);
       files = _sortFilesNewestFirst(list.files);
-      statusMessage = '${files.length} 条录音';
+      statusMessage = '${files.length} recordings';
       _kickRealtimeFromFileList(list);
       _scheduleAutoTransferMissing();
     }
@@ -4552,7 +4552,7 @@ class RecorderController extends ChangeNotifier {
 
     // Delete
     if (p.cmdType == RxCmd.transportType && p.cmdId == RxCmd.deleteId) {
-      statusMessage = p.isSuccess ? '文件已删除' : '删除失败';
+      statusMessage = p.isSuccess ? 'File deleted' : 'Delete failed';
       if (p.isSuccess) {
         listFiles();
       }
@@ -4612,7 +4612,7 @@ class RecorderController extends ChangeNotifier {
           // Unbind ACK
           if (ok) {
             bound = false;
-            statusMessage = '已解绑（可重新扫描连接）';
+            statusMessage = 'Unbound. Scan again to reconnect.';
             unawaited(_persistDevice());
             // Match Feishu: drop link after successful unbind.
             unawaited(
@@ -4622,8 +4622,8 @@ class RecorderController extends ChangeNotifier {
               ),
             );
           } else {
-            statusMessage = '解绑失败';
-            errorMessage = '解绑失败，请重新连接后重试';
+            statusMessage = 'Unbinding failed';
+            errorMessage = 'Unbinding failed. Reconnect and try again.';
           }
         } else {
           // Bind ACK (or unknown — treat as bind)
@@ -4631,15 +4631,15 @@ class RecorderController extends ChangeNotifier {
             bound = true;
             if (activeDevice != null) lastKnownDevice = activeDevice;
             unawaited(_persistDevice());
-            statusMessage = '正在绑定…';
+            statusMessage = 'Binding…';
             if (_bindKeyCompleter == null) {
               _schedulePostBindFileRefresh();
             }
           } else {
-            statusMessage = '绑定失败';
+            statusMessage = 'Binding failed';
             errorMessage = _bindKeyCompleter != null
-                ? '设备拒绝了密钥绑定（若已绑定官方 App，请先在官方 App 解绑，或改用导入绑定密钥）'
-                : '绑定失败，请重新连接后重试';
+                ? 'The recorder rejected key binding. If it is bound to the official app, unbind it there first or import its binding key.'
+                : 'Binding failed. Reconnect and try again.';
             _crypto.clearBindSession();
             if (!(_bindKeyCompleter?.isCompleted ?? true)) {
               _bindKeyCompleter!.complete(false);
@@ -4677,11 +4677,11 @@ class RecorderController extends ChangeNotifier {
           bound = true;
           if (activeDevice != null) lastKnownDevice = activeDevice;
           unawaited(_persistDevice());
-          statusMessage = '已绑定';
+          statusMessage = 'Bound';
           _schedulePostBindFileRefresh();
         } else {
-          statusMessage = '绑定确认失败';
-          errorMessage = '绑定失败，请重新连接后重试';
+          statusMessage = 'Binding confirmation failed';
+          errorMessage = 'Binding failed. Reconnect and try again.';
           if (!(_bindKeyCompleter?.isCompleted ?? true)) {
             _bindKeyCompleter!.complete(false);
           }

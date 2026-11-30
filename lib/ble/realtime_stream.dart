@@ -109,7 +109,7 @@ class RealtimeBleStream {
           fileId: fileId,
           path: _path,
           bytesReceived: _received,
-          message: '实时传输中…',
+          message: 'Streaming audio…',
         ),
       );
     } finally {
@@ -173,7 +173,7 @@ class RealtimeBleStream {
           _finalize(
             keepActive: false,
             reason: 'rejected',
-            emptyMessage: '设备拒绝了实时传输请求',
+            emptyMessage: 'The recorder rejected the live audio request',
           ),
         );
         return;
@@ -202,7 +202,7 @@ class RealtimeBleStream {
             fileId: _fileId,
             path: _path,
             bytesReceived: _received,
-            message: '实时接收 ${(_received / 1024).toStringAsFixed(1)} KB',
+            message: 'Received ${(_received / 1024).toStringAsFixed(1)} KB of live audio',
           ),
         );
       }
@@ -306,7 +306,7 @@ class RealtimeBleStream {
           fileId: id,
           path: path,
           bytesReceived: bytes,
-          message: keepActive ? '已暂停接收' : '实时文件已保存',
+          message: keepActive ? 'Audio transfer paused' : 'Live recording saved',
         ),
       );
       return path;

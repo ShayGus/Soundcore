@@ -50,8 +50,8 @@ void main() {
       find.byKey(const ValueKey('live-transcript-placeholder')),
       findsNothing,
     );
-    expect(find.text('本地'), findsOneWidget);
-    expect(find.text('设备端'), findsOneWidget);
+    expect(find.text('Local'), findsOneWidget);
+    expect(find.text('On recorder'), findsOneWidget);
   });
 
   test('Soniox translation modes enforce distinct languages', () {
@@ -77,12 +77,12 @@ void main() {
     controller.setSttMode(SttDisplayMode.conversation);
     expect(controller.communicationModeActive, isTrue);
 
-    controller.setGuestLanguage('zh');
-    expect(controller.guestLanguage, 'en');
+    controller.setGuestLanguage('en');
+    expect(controller.guestLanguage, 'zh');
 
     controller.swapCommunicationLanguages();
-    expect(controller.ownerLanguage, 'en');
-    expect(controller.guestLanguage, 'zh');
+    expect(controller.ownerLanguage, 'zh');
+    expect(controller.guestLanguage, 'en');
 
     controller.setAutoTranscribe(false);
     expect(controller.sttMode, SttDisplayMode.transcription);
@@ -107,8 +107,8 @@ void main() {
         child: const MaterialApp(home: SettingsScreen()),
       ),
     );
-    expect(find.text('设置'), findsNothing);
-    expect(find.text('服务商'), findsNothing);
+    expect(find.text('Settings'), findsNothing);
+    expect(find.text('Provider'), findsNothing);
     expect(find.textContaining('xAI'), findsNothing);
     expect(find.byKey(const ValueKey('apikey-soniox')), findsOneWidget);
     final languageSelector = tester.widget<DropdownButton<String>>(
@@ -119,7 +119,7 @@ void main() {
     );
     expect(languageSelector.items!.first.value, 'auto');
     expect(languageSelector.items!.first.child, isA<Text>());
-    expect((languageSelector.items!.first.child as Text).data, '自动');
+    expect((languageSelector.items!.first.child as Text).data, 'Auto');
     await tester.ensureVisible(
       find.byKey(const ValueKey('stt-display-mode-selector')),
     );
@@ -132,7 +132,7 @@ void main() {
     await tester.pump();
 
     expect(controller.sttMode, SttDisplayMode.translation);
-    expect(find.text('目标语言'), findsOneWidget);
+    expect(find.text('Target language'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('settings-transfer-group')),
       findsOneWidget,
@@ -171,7 +171,7 @@ void main() {
     ]) {
       expect(find.byKey(ValueKey(key)), findsOneWidget);
     }
-    expect(find.text('绑定后播报（实验）'), findsNothing);
+    expect(find.text('Announce after binding (experimental)'), findsNothing);
     expect(find.byType(SurfaceCard), findsNothing);
   });
 
@@ -227,7 +227,7 @@ void main() {
       ),
     );
 
-    expect(find.text('首页'), findsNothing);
+    expect(find.text('Home'), findsNothing);
     expect(find.byKey(const ValueKey('communication-owner-panel')), findsOne);
     expect(find.byKey(const ValueKey('communication-guest-panel')), findsOne);
     expect(find.text('第一句'), findsOne);
@@ -267,7 +267,7 @@ void main() {
       ..streamingSttActive = false
       ..notifyListeners();
     await tester.pump();
-    expect(find.text('双向交流'), findsOneWidget);
+    expect(find.text('Two-way conversation'), findsOneWidget);
     expect(find.byKey(const ValueKey('communication-pause')), findsOneWidget);
   });
 }

@@ -1,5 +1,5 @@
 enum SttProvider {
-  apple('Apple 设备端'),
+  apple('Apple on-device'),
   soniox('Soniox'),
   moss('MOSS Pro');
 

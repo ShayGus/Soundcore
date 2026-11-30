@@ -43,7 +43,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       final paths = await context
           .read<RecorderController>()
           .prepareLocalSharePaths([path]);
-      if (paths.isEmpty) throw StateError('录音文件不存在');
+      if (paths.isEmpty) throw StateError('Recording file not found');
       if (!mounted) return;
       final box = context.findRenderObject() as RenderBox?;
       await SharePlus.instance.share(
@@ -56,7 +56,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         ),
       );
     } catch (error) {
-      _notice('无法分享，请重试');
+      _notice('Could not share. Try again.');
     }
   }
 
@@ -65,7 +65,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     if (Platform.isIOS) return _share(recording);
     try {
       final destination = await getDirectoryPath(
-        confirmButtonText: '保存',
+        confirmButtonText: 'Save',
         canCreateDirectories: true,
       );
       if (destination == null || !mounted) return;
@@ -74,11 +74,11 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
       ], destination);
       _notice(
         result.failed.isEmpty
-            ? '已保存录音${result.transcripts > 0 ? '和转写文本' : ''}'
-            : '保存失败，请重试',
+            ? 'Saved recording${result.transcripts > 0 ? ' and transcript' : ''}'
+            : 'Save failed. Try again.',
       );
     } catch (error) {
-      _notice('无法保存，请重试');
+      _notice('Could not save. Try again.');
     }
   }
 
@@ -88,8 +88,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     final label = await showDialog<String>(
       context: context,
       builder: (_) => _NameDialog(
-        title: '重命名录音',
-        label: '录音名称',
+        title: 'Rename recording',
+        label: 'Recording name',
         initialName: ExportCatalog.editableLabelFromPath(path),
         maxLength: 100,
         validate: (value) {
@@ -102,7 +102,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     try {
       await context.read<RecorderController>().renameLocalExport(path, label);
     } catch (error) {
-      _notice('无法重命名，请检查名称后重试');
+      _notice('Could not rename the recording. Check the name and try again.');
     }
   }
 
@@ -123,12 +123,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         final choice = await showDialog<(String, bool)>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('重新转写？'),
+            title: const Text('Transcribe again?'),
             scrollable: true,
             content: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('成功后将替换当前文本、自定义说话人姓名和译文。失败时保留现有结果。'),
+                const Text('A successful transcription replaces the current text, speaker names, and translation. Existing results are kept if it fails.'),
                 const SizedBox(height: 20),
                 _AppleTranscriptionForm(
                   reference: widget.reference,
@@ -146,7 +146,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('取消'),
+                child: const Text('Cancel'),
               ),
             ],
           ),
@@ -158,16 +158,16 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('重新转写？'),
-            content: const Text('成功后将替换当前文本、自定义说话人姓名和译文。失败时保留现有结果。'),
+            title: const Text('Transcribe again?'),
+            content: const Text('A successful transcription replaces the current text, speaker names, and translation. Existing results are kept if it fails.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
+                child: const Text('Cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('重新转写'),
+                child: const Text('Transcribe again'),
               ),
             ],
           ),
@@ -202,7 +202,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
                 child: Text(
-                  '说话人姓名',
+                  'Speaker names',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -221,8 +221,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (_) => _NameDialog(
-        title: '重命名说话人',
-        label: '说话人姓名',
+        title: 'Rename speaker',
+        label: 'Speaker name',
         initialName: speaker.displayLabel,
         maxLength: 40,
         inputKey: const ValueKey('speaker-name-input'),
@@ -231,7 +231,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               .trim()
               .replaceFirst(RegExp(r'[:：]\s*$'), '')
               .trimRight();
-          if (name.isEmpty) throw ArgumentError('请输入说话人姓名');
+          if (name.isEmpty) throw ArgumentError('Enter a speaker name');
           return name;
         },
       ),
@@ -240,7 +240,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     try {
       await controller.renameTranscriptSpeaker(path, speaker.id, name);
     } catch (error) {
-      _notice('无法保存姓名，请重试');
+      _notice('Could not save the name. Try again.');
     }
   }
 
@@ -248,7 +248,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
     final controller = context.read<RecorderController>();
     final languages = controller.appleCapabilities.translationLanguages;
     if (languages.isEmpty) {
-      _notice('此设备不支持 Apple 翻译');
+      _notice('Apple translation is not supported on this device');
       return;
     }
     final pair = await showDialog<(String, String, bool)>(
@@ -334,12 +334,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: '分享录音',
+            tooltip: 'Share recording',
             onPressed: fileReady ? () => _share(recording) : null,
             icon: const Icon(Icons.ios_share_rounded),
           ),
           PopupMenuButton<String>(
-            tooltip: '更多操作',
+            tooltip: 'More options',
             onSelected: (action) {
               switch (action) {
                 case 'rename':
@@ -356,12 +356,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
               PopupMenuItem(
                 value: 'rename',
                 enabled: fileReady,
-                child: const Text('重命名'),
+                child: const Text('Rename'),
               ),
               PopupMenuItem(
                 value: 'save',
                 enabled: fileReady,
-                child: const Text('保存录音'),
+                child: const Text('Save recording'),
               ),
               if (source.isNotEmpty)
                 PopupMenuItem(
@@ -370,13 +370,13 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       canProcess &&
                       (c.speechProvider == SttProvider.apple ||
                           c.sttConfigured),
-                  child: const Text('重新转写'),
+                  child: const Text('Transcribe again'),
                 ),
               if (hasSpeakers)
                 PopupMenuItem(
                   value: 'speakers',
                   enabled: fileReady && !recording.processing,
-                  child: const Text('说话人姓名'),
+                  child: const Text('Speaker names'),
                 ),
             ],
           ),
@@ -400,8 +400,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       Expanded(
                         child: SegmentedButton<bool>(
                           segments: const [
-                            ButtonSegment(value: false, label: Text('原文')),
-                            ButtonSegment(value: true, label: Text('译文')),
+                            ButtonSegment(value: false, label: Text('Original')),
+                            ButtonSegment(value: true, label: Text('Translation')),
                           ],
                           selected: {_showTranslation},
                           showSelectedIcon: false,
@@ -413,12 +413,12 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       Expanded(
                         child: Text(
                           recording.paused
-                              ? '已暂停'
+                              ? 'Paused'
                               : recording.live
                               ? (recording.provider == SttProvider.moss
-                                    ? '录音中'
-                                    : '实时转写')
-                              : '转写文本',
+                                    ? 'Recording'
+                                    : 'Live transcription')
+                              : 'Transcript',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -429,7 +429,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                     if (recording.processing) ...[
                       const SizedBox(width: 8),
                       const Tooltip(
-                        message: '正在处理',
+                        message: 'Processing',
                         child: SizedBox.square(
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
@@ -440,7 +440,7 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                       const SizedBox(width: 8),
                       if (hasTranslation)
                         IconButton(
-                          tooltip: '翻译为其他语言',
+                          tooltip: 'Translate into another language',
                           onPressed: canProcess
                               ? () => _translate(recording)
                               : null,
@@ -452,13 +452,13 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                               ? () => _translate(recording)
                               : null,
                           icon: const Icon(Icons.translate_rounded),
-                          label: const Text('翻译'),
+                          label: const Text('Translate'),
                         ),
                     ],
                     IconButton(
                       tooltip: _showTranslation && hasTranslation
-                          ? '复制译文'
-                          : '复制原文',
+                          ? 'Copy translation'
+                          : 'Copy original',
                       onPressed: text.isEmpty
                           ? null
                           : () async {
@@ -467,8 +467,8 @@ class _RecordingDetailScreenState extends State<RecordingDetailScreen> {
                               );
                               _notice(
                                 _showTranslation && hasTranslation
-                                    ? '已复制译文'
-                                    : '已复制原文',
+                                    ? 'Translation copied'
+                                    : 'Original copied',
                               );
                             },
                       icon: const Icon(Icons.copy_outlined),
@@ -734,7 +734,7 @@ class _RecordingTextReaderState extends State<RecordingTextReader> {
                 _follow();
               },
               icon: const Icon(Icons.arrow_downward_rounded),
-              label: const Text('最新内容'),
+              label: const Text('Latest'),
             ),
           ),
       ],
@@ -759,26 +759,26 @@ class _LiveControls extends StatelessWidget {
               Expanded(
                 child: Text(
                   recording.live
-                      ? (recording.paused ? '已暂停' : '录音中')
-                      : '正在保存录音',
+                      ? (recording.paused ? 'Paused' : 'Recording')
+                      : 'Saving recording',
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ),
               if (recording.error != null)
                 IconButton(
-                  tooltip: '查看处理错误',
+                  tooltip: 'View processing error',
                   color: AppColors.coral,
                   icon: const Icon(Icons.error_outline_rounded),
                   onPressed: () => showDialog<void>(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: const Text('处理未完成'),
+                      title: const Text('Processing incomplete'),
                       scrollable: true,
                       content: Text(recording.error!),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('关闭'),
+                          child: const Text('Close'),
                         ),
                       ],
                     ),
@@ -789,7 +789,7 @@ class _LiveControls extends StatelessWidget {
                   key: const ValueKey('pause-recording'),
                   onPressed: c.phase == AppPhase.busy ? null : c.pauseRecord,
                   icon: const Icon(Icons.pause_rounded),
-                  label: const Text('暂停'),
+                  label: const Text('Pause'),
                 ),
             ],
           ),
@@ -817,22 +817,22 @@ class _EmptyRecording extends StatelessWidget {
   Widget build(BuildContext context) {
     final local = recording.path != null;
     final message = recording.processing
-        ? '正在生成转写文本'
+        ? 'Generating transcript'
         : recording.live
         ? (!recording.transcriptionEnabled
-              ? '自动转写已关闭'
+              ? 'Auto-transcribe is off'
               : !recording.speechReady
               ? (recording.provider == SttProvider.apple
-                    ? '在设置中下载并准备语音语言'
-                    : '请在设置中配置 ${recording.provider.label}')
+                    ? 'Download and prepare a speech language in Settings'
+                    : 'Set up ${recording.provider.label} in Settings')
               : recording.provider == SttProvider.moss
-              ? '录音结束后生成文字'
-              : '开始说话后，文字会显示在这里')
+              ? 'Transcribe after recording'
+              : 'Start speaking to see the transcript here')
         : !local
-        ? '下载录音后即可播放和转写'
+        ? 'Download this recording to play or transcribe it'
         : !configured && appleForm == null
-        ? '在设置中准备语音服务后即可转写'
-        : '这段录音还没有转写文本';
+        ? 'Set up a speech provider in Settings to transcribe'
+        : 'This recording has no transcript yet';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
@@ -858,7 +858,7 @@ class _EmptyRecording extends StatelessWidget {
             FilledButton.icon(
               onPressed: canTranscribe ? onTranscribe : null,
               icon: const Icon(Icons.subtitles_outlined),
-              label: const Text('转写录音'),
+              label: const Text('Transcribe recording'),
             ),
           ],
         ],
@@ -958,7 +958,7 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
       }
       setState(() {
         _checking = false;
-        _error = '无法检查语言，请重试';
+        _error = 'Could not check languages. Try again.';
       });
     }
   }
@@ -1035,8 +1035,8 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
             key: ValueKey(selected),
             initialValue: selected,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: '录音语言'),
-            hint: const Text('选择录音语言'),
+            decoration: const InputDecoration(labelText: 'Recording language'),
+            hint: const Text('Choose recording language'),
             items: [
               for (final language in languages)
                 DropdownMenuItem(
@@ -1062,7 +1062,7 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '正在检查语言…',
+                  'Checking languages…',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
@@ -1075,21 +1075,21 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: enabled ? _checkLanguage : null,
-              child: const Text('重试'),
+              child: const Text('Retry'),
             ),
           ),
         ] else if (_status == SpeechResourceStatus.unsupported) ...[
           const SizedBox(height: 12),
           const Text(
-            '不支持此录音语言，请选择其他语言',
+            'This recording language is not supported. Choose another language.',
             style: TextStyle(color: AppColors.textSecondary),
           ),
         ] else if (languages.isEmpty) ...[
           const SizedBox(height: 12),
           Text(
             c.appleCapabilitiesLoading
-                ? '正在获取支持的语言…'
-                : c.appleSetupError ?? '当前无法使用 Apple 设备端转写',
+                ? 'Loading supported languages…'
+                : c.appleSetupError ?? 'Apple on-device transcription is currently unavailable',
             style: const TextStyle(color: AppColors.textSecondary),
           ),
           if (!c.appleCapabilitiesLoading)
@@ -1097,7 +1097,7 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: enabled ? c.refreshAppleCapabilities : null,
-                child: const Text('重新检查'),
+                child: const Text('Check again'),
               ),
             ),
         ],
@@ -1115,12 +1115,12 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
           ),
           label: Text(
             _submitting
-                ? '处理中…'
+                ? 'Processing…'
                 : _status == SpeechResourceStatus.needsDownload
-                ? '下载语言并转写'
+                ? 'Download language and transcribe'
                 : widget.retranscribing
-                ? '重新转写'
-                : '转写录音',
+                ? 'Transcribe again'
+                : 'Transcribe recording',
             textAlign: TextAlign.center,
           ),
         ),
@@ -1154,10 +1154,10 @@ class _DeviceDownload extends StatelessWidget {
             ),
             label: Text(
               !c.connected
-                  ? '连接设备'
+                  ? 'Connect recorder'
                   : downloading
-                  ? '下载中…'
-                  : '下载录音',
+                  ? 'Downloading…'
+                  : 'Download recording',
             ),
           ),
           if (downloading) ...[
@@ -1177,11 +1177,11 @@ class _ProcessingStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final stage = progress?.stage;
     final label = switch (stage) {
-      SttFileStage.preparing => '正在准备音频…',
-      SttFileStage.uploading => '正在上传…',
-      SttFileStage.queued => '等待处理…',
-      SttFileStage.fetching => '正在获取结果…',
-      _ => '正在处理…',
+      SttFileStage.preparing => 'Preparing audio…',
+      SttFileStage.uploading => 'Uploading…',
+      SttFileStage.queued => 'Waiting to process…',
+      SttFileStage.fetching => 'Fetching results…',
+      _ => 'Processing…',
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
@@ -1251,9 +1251,9 @@ class _NameDialogState extends State<_NameDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: const Text('Cancel'),
       ),
-      FilledButton(onPressed: _submit, child: const Text('保存')),
+      FilledButton(onPressed: _submit, child: const Text('Save')),
     ],
   );
 }
@@ -1309,7 +1309,7 @@ class _TranslationDialogState extends State<_TranslationDialog> {
       _target != _supported(widget.preparedTarget);
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('翻译录音文本'),
+    title: const Text('Translate transcript'),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1317,7 +1317,7 @@ class _TranslationDialogState extends State<_TranslationDialog> {
           DropdownButtonFormField<String>(
             initialValue: _source,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: '原文语言'),
+            decoration: const InputDecoration(labelText: 'Source language'),
             items: [
               for (final language in widget.languages)
                 DropdownMenuItem(
@@ -1331,7 +1331,7 @@ class _TranslationDialogState extends State<_TranslationDialog> {
           DropdownButtonFormField<String>(
             initialValue: _target,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: '目标语言'),
+            decoration: const InputDecoration(labelText: 'Target language'),
             items: [
               for (final language in widget.languages)
                 DropdownMenuItem(
@@ -1343,7 +1343,7 @@ class _TranslationDialogState extends State<_TranslationDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            _needsPreparation ? '下载所选语言后，在设备端翻译。' : '使用已下载的语言在设备端翻译。',
+            _needsPreparation ? 'Download the selected languages to translate on this device.' : 'Translate on this device using the downloaded languages.',
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -1355,7 +1355,7 @@ class _TranslationDialogState extends State<_TranslationDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: const Text('Cancel'),
       ),
       FilledButton(
         onPressed: _source != null && _target != null && _source != _target
@@ -1365,7 +1365,7 @@ class _TranslationDialogState extends State<_TranslationDialog> {
                 _needsPreparation,
               ))
             : null,
-        child: Text(_needsPreparation ? '下载并翻译' : '翻译'),
+        child: Text(_needsPreparation ? 'Download and translate' : 'Translate'),
       ),
     ],
   );

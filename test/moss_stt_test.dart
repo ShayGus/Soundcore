@@ -103,7 +103,7 @@ void main() {
         {'text': 'Unassigned'},
       ],
     });
-    expect(result.text, '说话人 S01：Hello again\n说话人 S02：Hi\nUnassigned');
+    expect(result.text, 'Speaker S01: Hello again\nSpeaker S02: Hi\nUnassigned');
     expect(extractTranscriptSpeakers(result.text).map((s) => s.id), [
       'S01',
       'S02',

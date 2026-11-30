@@ -45,14 +45,14 @@ class SonioxSttService {
   }) async {
     final key = apiKey;
     if (key == null) {
-      throw StateError('未配置 SONIOX_API_KEY。请 export SONIOX_API_KEY=… 或在应用内设置。');
+      throw StateError('Soniox API key not configured. Add it in Settings or set SONIOX_API_KEY.');
     }
 
     onProgress?.call(const SttFileProgress(SttFileStage.preparing));
     final playable = await OggOpus.ensurePlayable(path);
     final file = File(playable);
     if (!await file.exists() || await file.length() < 64) {
-      throw StateError('音频太短或无效，无法转写');
+      throw StateError('The audio is too short or invalid for transcription');
     }
 
     final bytes = await file.readAsBytes();

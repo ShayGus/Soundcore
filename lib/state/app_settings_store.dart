@@ -67,9 +67,9 @@ class AppSettings {
     this.autoRealtime = true,
     this.transcriptLanguage = 'auto',
     this.sttMode = SttDisplayMode.transcription,
-    this.translationTargetLanguage = 'zh',
-    this.ownerLanguage = 'zh',
-    this.guestLanguage = 'en',
+    this.translationTargetLanguage = 'en',
+    this.ownerLanguage = 'en',
+    this.guestLanguage = 'zh',
   });
 
   final String? sonioxApiKey;
@@ -140,11 +140,11 @@ class AppSettings {
           ? SttDisplayMode.conversation
           : SttDisplayMode.transcription,
     );
-    var ownerLanguage = (_str(map['ownerLanguage']) ?? 'zh').toLowerCase();
-    var guestLanguage = (_str(map['guestLanguage']) ?? 'en').toLowerCase();
+    var ownerLanguage = (_str(map['ownerLanguage']) ?? 'en').toLowerCase();
+    var guestLanguage = (_str(map['guestLanguage']) ?? 'zh').toLowerCase();
     if (ownerLanguage == guestLanguage) {
-      ownerLanguage = 'zh';
-      guestLanguage = 'en';
+      ownerLanguage = 'en';
+      guestLanguage = 'zh';
     }
     return AppSettings(
       speechProvider: SttProvider.parse(map['speechProvider']),
@@ -155,7 +155,7 @@ class AppSettings {
       autoRealtime: map['autoRealtime'] != false,
       transcriptLanguage: _str(map['transcriptLanguage']) ?? 'auto',
       sttMode: sttMode,
-      translationTargetLanguage: _str(map['translationTargetLanguage']) ?? 'zh',
+      translationTargetLanguage: _str(map['translationTargetLanguage']) ?? 'en',
       ownerLanguage: ownerLanguage,
       guestLanguage: guestLanguage,
     );

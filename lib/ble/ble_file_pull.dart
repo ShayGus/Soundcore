@@ -185,8 +185,8 @@ class BleFilePull {
   static void _throwIfMismatchedHead(int? headId, int requestedId) {
     if (headId == null) return;
     throw StateError(
-      '设备返回了其他文件 ($headId) 的数据，而不是 $requestedId。'
-      '请在录音结束后重试。',
+      'The recorder returned file $headId instead of $requestedId. '
+      'Try again after recording stops.',
     );
   }
 

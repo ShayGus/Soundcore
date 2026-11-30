@@ -15,19 +15,19 @@ class OpusWave {
   static Future<String> convertRawFile(String path) async {
     if (path.endsWith('.wav')) return path;
     if (path.endsWith('.opus.bin')) {
-      throw StateError('加密的原始文件无法转换');
+      throw StateError('Encrypted raw files cannot be converted');
     }
 
     final source = File(path);
-    if (!await source.exists()) throw StateError('文件不存在：$path');
-    if (await source.length() == 0) throw StateError('文件为空');
+    if (!await source.exists()) throw StateError('File not found: $path');
+    if (await source.length() == 0) throw StateError('The file is empty');
 
     final input = await source.open();
     final prefix = await input.read(12);
     await input.setPosition(0);
     if (OggOpus.isOgg(prefix)) {
       await input.close();
-      throw StateError('需要原始 Opus 帧');
+      throw StateError('Raw Opus frames are required');
     }
 
     final decoder = OpusPcmDecoder(outputSampleRate: sampleRate);
@@ -86,7 +86,7 @@ class OpusWave {
       if (pcmBatch.isNotEmpty) {
         await output.writeFrom(pcmBatch.takeBytes());
       }
-      if (pcmLength == 0) throw StateError('Opus 解码失败');
+      if (pcmLength == 0) throw StateError('Opus decoding failed');
       await output.setPosition(0);
       await output.writeFrom(_wavHeader(pcmLength));
       await output.flush();

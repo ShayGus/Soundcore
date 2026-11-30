@@ -98,7 +98,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(service.uploads, 0);
       expect(service.submissions, 0);
-      expect(queue.jobs.single.error, contains('可能重复计费'));
+      expect(
+        queue.jobs.single.error,
+        'The previous request could not be confirmed. Retrying submits a new request and may charge you again.',
+      );
       await queue.enqueue('r', '/a.wav', retry: true);
       expect(service.uploads, 1);
       expect(results, hasLength(1));
@@ -195,7 +198,7 @@ void main() {
       await queue.enqueue('r', '/a.wav');
       expect(results, isEmpty);
       expect(service.deletes, 1);
-      expect(queue.jobs.single.error, contains('未识别到语音'));
+      expect(queue.jobs.single.error, 'No speech detected. Try again.');
     },
   );
 

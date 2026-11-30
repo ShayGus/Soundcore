@@ -161,12 +161,12 @@ class MossJobQueue {
       for (final job in jobs) {
         if (job.stage == MossJobStage.uploadUnknown ||
             job.stage == MossJobStage.submissionUnknown) {
-          job.error = '上次请求结果未确认；重试会重新提交，可能重复计费';
+          job.error = 'The previous request could not be confirmed. Retrying submits a new request and may charge you again.';
         }
       }
       _loaded = true;
     } catch (_) {
-      loadError = '无法读取待处理转写，请重启后重试';
+      loadError = 'Cannot load pending transcriptions. Restart the app and try again.';
     }
     if (!_disposed) {
       onChanged();
@@ -181,7 +181,7 @@ class MossJobQueue {
     bool retry = false,
   }) async {
     await load();
-    if (!_loaded) throw StateError(loadError ?? '无法读取转写任务');
+    if (!_loaded) throw StateError(loadError ?? 'Cannot load transcription jobs');
     if (_disposed) return;
     final previous = forRecording(recordingKey);
     if (previous != null) {
@@ -252,8 +252,8 @@ class MossJobQueue {
     if (job == null) return;
     final key = job.key ?? apiKey();
     if (key == null || key.isEmpty) {
-      final changed = job.error != '请在设置中配置 MOSS Pro';
-      job.error = '请在设置中配置 MOSS Pro';
+      final changed = job.error != 'Configure MOSS Pro in Settings';
+      job.error = 'Configure MOSS Pro in Settings';
       _finishWaiter(job);
       if (changed) onChanged();
       return;
@@ -398,7 +398,7 @@ class MossJobQueue {
               : MossJobStage.cleanup;
           job.error = error.message;
         } else {
-          job.error = '上次请求结果未确认；重试会重新提交，可能重复计费';
+          job.error = 'The previous request could not be confirmed. Retrying submits a new request and may charge you again.';
         }
         _finishWaiter(job);
       } else if (job.stage == MossJobStage.polling &&
@@ -408,7 +408,7 @@ class MossJobQueue {
         delay = const Duration(seconds: 10);
         _finishWaiter(job);
       } else {
-        job.error = error is MossException ? error.message : '无法保存转写，请重试';
+        job.error = error is MossException ? error.message : 'Cannot save the transcript. Try again.';
         // Keep the result payload for an explicit retry after a disk failure.
         job.stage = MossJobStage.failed;
         _finishWaiter(job);
@@ -416,7 +416,7 @@ class MossJobQueue {
       try {
         await store.save(jobs);
       } catch (_) {
-        job.error = '无法保存转写进度，请检查存储空间后重试';
+        job.error = 'Cannot save transcription progress. Check available storage and try again.';
       }
     } finally {
       _running = false;

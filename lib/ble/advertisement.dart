@@ -19,7 +19,7 @@ class AdvertisementParser {
     final name = _bestName(r);
     return ScannedDevice(
       id: r.device.remoteId.str,
-      name: name.isNotEmpty ? name : '未知 BLE 设备',
+      name: name.isNotEmpty ? name : 'Unknown BLE device',
       rssi: r.rssi,
       advName: adv.advName.isNotEmpty ? adv.advName : null,
       serviceUuid: adv.serviceUuids.isNotEmpty

@@ -193,7 +193,7 @@ class BatteryRing extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  charging ? '充电中' : '电量',
+                  charging ? 'Charging' : 'Battery',
                   style: TextStyle(
                     fontSize: size * 0.1,
                     height: 1,

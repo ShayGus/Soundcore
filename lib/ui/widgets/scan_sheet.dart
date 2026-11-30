@@ -134,7 +134,7 @@ class _ScanDevicesSheetState extends State<ScanDevicesSheet> {
                 children: [
                   const Spacer(),
                   IconButton(
-                    tooltip: '关闭',
+                    tooltip: 'Close',
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -142,7 +142,7 @@ class _ScanDevicesSheetState extends State<ScanDevicesSheet> {
               ),
             ),
             const Text(
-              '扫描设备',
+              'Scan for devices',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
@@ -303,7 +303,7 @@ class _ConnectGuidePanelState extends State<_ConnectGuidePanel>
           ),
           const SizedBox(height: 28),
           const Text(
-            '将麦克风放入充电仓',
+            'Place the recorder in its charging case',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
@@ -314,7 +314,7 @@ class _ConnectGuidePanelState extends State<_ConnectGuidePanel>
           ),
           const SizedBox(height: 8),
           const Text(
-            '短按充电仓下方按钮完成连接',
+            'Press the button underneath the case to connect',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
@@ -339,7 +339,7 @@ class _ConnectGuidePanelState extends State<_ConnectGuidePanel>
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  widget.connecting ? '正在连接设备…' : '正在等待设备广播…',
+                  widget.connecting ? 'Connecting to recorder…' : 'Waiting for recorder…',
                   style: TextStyle(
                     fontSize: 13,
                     color: widget.connecting
@@ -357,12 +357,12 @@ class _ConnectGuidePanelState extends State<_ConnectGuidePanel>
                 size: 22,
                 color: AppColors.accent,
               ),
-              label: const Text('重新扫描'),
+              label: const Text('Scan again'),
             ),
           if (widget.adsSeen > 0) ...[
             const SizedBox(height: 10),
             Text(
-              '已见 ${widget.adsSeen} 条 BLE 广播',
+              '${widget.adsSeen} BLE advertisements detected',
               style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
@@ -424,7 +424,7 @@ class _FoundDevicesPanel extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                connecting ? '正在连接…' : '发现设备，点选连接',
+                connecting ? 'Connecting…' : 'Recorder found. Tap to connect',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -435,7 +435,7 @@ class _FoundDevicesPanel extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
                   child: Text(
-                    '继续扫描中…',
+                    'Still scanning…',
                     style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ),
@@ -471,7 +471,7 @@ class _FoundDevicesPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: TextButton(
             onPressed: busy ? null : onRescan,
-            child: const Text('重新扫描'),
+            child: const Text('Scan again'),
           ),
         ),
       ],
@@ -551,7 +551,7 @@ class _SheetDeviceTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  connecting ? '正在连接…' : device.subtitle,
+                  connecting ? 'Connecting…' : device.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -563,7 +563,7 @@ class _SheetDeviceTile extends StatelessWidget {
             ),
           ),
           if (connecting)
-            const StatusPill(label: '连接中', color: AppColors.accent)
+            const StatusPill(label: 'Connecting', color: AppColors.accent)
           else if (device.isD3200)
             const StatusPill(label: 'D3200', color: AppColors.mint)
           else

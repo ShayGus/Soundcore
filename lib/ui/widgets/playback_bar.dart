@@ -61,7 +61,7 @@ class PlaybackBar extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: '关闭播放器',
+                tooltip: 'Close player',
                 visualDensity: VisualDensity.compact,
                 onPressed: c.stopPlayback,
                 icon: const Icon(Icons.close_rounded, size: 18),
@@ -163,7 +163,7 @@ class PlaybackBar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _RoundControl(
-                      tooltip: '后退 5 秒',
+                      tooltip: 'Back 5 seconds',
                       icon: Icons.replay_5_rounded,
                       onPressed: canSeek
                           ? () => c.seekBy(const Duration(seconds: -5))
@@ -176,7 +176,7 @@ class PlaybackBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     _RoundControl(
-                      tooltip: '前进 5 秒',
+                      tooltip: 'Forward 5 seconds',
                       icon: Icons.forward_5_rounded,
                       onPressed: canSeek
                           ? () => c.seekBy(const Duration(seconds: 5))

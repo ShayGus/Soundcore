@@ -130,8 +130,8 @@ class _FilesBodyState extends State<FilesBody>
               unselectedLabelStyle: Theme.of(context).textTheme.labelLarge
                   ?.copyWith(fontWeight: FontWeight.w500, fontSize: 13),
               tabs: [
-                Tab(text: localCount > 0 ? '本地 ($localCount)' : '本地'),
-                Tab(text: deviceCount > 0 ? '设备端 ($deviceCount)' : '设备端'),
+                Tab(text: localCount > 0 ? 'Local ($localCount)' : 'Local'),
+                Tab(text: deviceCount > 0 ? 'On recorder ($deviceCount)' : 'On recorder'),
               ],
             ),
           ),
@@ -183,7 +183,7 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
           .read<RecorderController>()
           .prepareLocalSharePaths(_selected);
       if (!context.mounted) return;
-      if (paths.isEmpty) throw StateError('所选文件不存在');
+      if (paths.isEmpty) throw StateError('Selected files not found');
 
       final box = context.findRenderObject() as RenderBox?;
       final origin = box == null
@@ -192,8 +192,8 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
       final result = await SharePlus.instance.share(
         ShareParams(
           files: paths.map(XFile.new).toList(),
-          title: '保存或分享录音',
-          subject: '录音导出',
+          title: 'Save or share recordings',
+          subject: 'Recording export',
           sharePositionOrigin: origin,
         ),
       );
@@ -208,7 +208,7 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('无法打开分享菜单，请重试')));
+      ).showSnackBar(SnackBar(content: Text('Could not open the share menu. Try again.')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -219,16 +219,16 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('删除所选录音？'),
-        content: Text('将永久删除所选的 ${_selected.length} 个本地录音，此操作无法撤销。'),
+        title: const Text('Delete selected recordings?'),
+        content: Text('Permanently delete ${_selected.length} selected local recordings? This cannot be undone.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('删除', style: TextStyle(color: AppColors.coral)),
+            child: const Text('Delete', style: TextStyle(color: AppColors.coral)),
           ),
         ],
       ),
@@ -249,8 +249,8 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
       SnackBar(
         content: Text(
           result.failed.isEmpty
-              ? '已删除 ${result.deleted} 个录音'
-              : '已删除 ${result.deleted} 个录音，${result.failed.length} 个失败',
+              ? 'Deleted ${result.deleted} recordings'
+              : 'Deleted ${result.deleted} recordings; ${result.failed.length} failed',
         ),
       ),
     );
@@ -278,7 +278,7 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
                 selectablePaths.isNotEmpty &&
                 _selected.length == selectablePaths.length,
             saving: _saving,
-            saveLabel: _saving ? '保存中…' : '保存所选',
+            saveLabel: _saving ? 'Saving…' : 'Save selected',
             onSelectAll: _saving || _deleting || selectablePaths.isEmpty
                 ? null
                 : () => setState(() => _selected.addAll(selectablePaths)),
@@ -311,8 +311,8 @@ class _LocalExportsTabState extends State<_LocalExportsTab> {
                 ? const _ScrollableHint(
                     hint: _Hint(
                       icon: Icons.folder_open_rounded,
-                      title: '暂无本地录音',
-                      body: '用设备开始录音，或在「设备端」下载已有录音。',
+                      title: 'No local recordings',
+                      body: 'Start recording on your device, or download an existing recording from On recorder.',
                     ),
                   )
                 : ListView.separated(
@@ -402,7 +402,7 @@ class _SelectionToolbar extends StatelessWidget {
         children: [
           if (compact)
             IconButton(
-              tooltip: allSelected ? '清空' : '全选',
+              tooltip: allSelected ? 'Clear' : 'Select all',
               style: iconButtonStyle,
               onPressed: allSelected ? onClear : onSelectAll,
               icon: Icon(
@@ -413,20 +413,20 @@ class _SelectionToolbar extends StatelessWidget {
             TextButton(
               style: textButtonStyle,
               onPressed: onSelectAll,
-              child: const Text('全选'),
+              child: const Text('Select all'),
             ),
             TextButton(
               style: textButtonStyle,
               onPressed: onClear,
-              child: const Text('清空'),
+              child: const Text('Clear'),
             ),
           ],
           Expanded(
             child: Semantics(
-              label: '已选 $count 项',
+              label: '$count selected',
               excludeSemantics: true,
               child: Text(
-                compact ? '$count 项' : '已选 $count 项',
+                compact ? '$count' : '$count selected',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -443,7 +443,7 @@ class _SelectionToolbar extends StatelessWidget {
             icon: saving ? _progress() : const Icon(Icons.save_alt_rounded),
           ),
           IconButton(
-            tooltip: deleting ? '删除中…' : '删除所选',
+            tooltip: deleting ? 'Deleting…' : 'Delete selected',
             onPressed: onDelete,
             style: iconButtonStyle,
             color: AppColors.coral,
@@ -452,7 +452,7 @@ class _SelectionToolbar extends StatelessWidget {
                 : const Icon(Icons.delete_outline_rounded),
           ),
           IconButton(
-            tooltip: '取消选择',
+            tooltip: 'Cancel selection',
             style: iconButtonStyle,
             onPressed: onCancel,
             icon: const Icon(Icons.close_rounded),
@@ -477,16 +477,16 @@ class _DeviceFilesTab extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('删除设备端录音？'),
-        content: Text('将永久删除设备上的 $count 个录音，此操作无法撤销。'),
+        title: const Text('Delete recordings from recorder?'),
+        content: Text('Permanently delete $count recordings from the recorder? This cannot be undone.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('取消'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('删除', style: TextStyle(color: AppColors.coral)),
+            child: const Text('Delete', style: TextStyle(color: AppColors.coral)),
           ),
         ],
       ),
@@ -496,7 +496,7 @@ class _DeviceFilesTab extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('已删除 $deleted 个设备端录音')));
+    ).showSnackBar(SnackBar(content: Text('Deleted $deleted recordings from the recorder')));
   }
 
   @override
@@ -525,7 +525,7 @@ class _DeviceFilesTab extends StatelessWidget {
                 ? () => startWifiExport(context, c)
                 : null,
             icon: const Icon(Icons.wifi_rounded),
-            label: const Text('通过 Wi-Fi 下载全部'),
+            label: const Text('Download all over Wi-Fi'),
           ),
         if (c.selecting && c.files.isNotEmpty)
           _SelectionToolbar(
@@ -541,7 +541,7 @@ class _DeviceFilesTab extends StatelessWidget {
                           .audioLocked,
                     )
                     .every((file) => c.selectedFileIds.contains(file.fileId)),
-            saveLabel: selectedDownloadableCount == 0 ? '所选已下载' : '下载所选',
+            saveLabel: selectedDownloadableCount == 0 ? 'Already downloaded' : 'Download selected',
             onSelectAll: busy ? null : c.selectAllFiles,
             onClear: busy || c.selectedFileIds.isEmpty
                 ? null
@@ -569,16 +569,16 @@ class _DeviceFilesTab extends StatelessWidget {
                 ? const _ScrollableHint(
                     hint: _Hint(
                       icon: Icons.link_off_rounded,
-                      title: '未连接设备',
-                      body: '点右上角「扫描」连接 soundcore Work，即可列出设备端录音。',
+                      title: 'No device connected',
+                      body: 'Tap Scan in the top-right corner to connect to soundcore Work and view its recordings.',
                     ),
                   )
                 : c.files.isEmpty
                 ? const _ScrollableHint(
                     hint: _Hint(
                       icon: Icons.inbox_rounded,
-                      title: '设备上暂无录音',
-                      body: '下拉刷新录音列表。',
+                      title: 'No recordings on the recorder',
+                      body: 'Pull down to refresh recordings.',
                       productImage: 'assets/product/d3200_device_white.webp',
                     ),
                   )
@@ -676,13 +676,13 @@ class _LocalExportCard extends StatelessWidget {
     final loaded = c.playingPath == path;
     final duration = FilesBody.formatDuration(c.localDurationForPath(path));
     final status = recording.audioLocked
-        ? (recording.live ? '录音中' : '正在保存')
+        ? (recording.live ? 'Recording' : 'Saving')
         : recording.processing
-        ? '处理中'
+        ? 'Processing'
         : recording.error != null
-        ? '处理失败'
+        ? 'Processing failed'
         : text.isNotEmpty
-        ? '已转写'
+        ? 'Transcribed'
         : null;
     return Material(
       color: selected
@@ -840,7 +840,7 @@ class _ExportBanner extends StatelessWidget {
               ),
               if (p.phase == ExportPhase.done || p.phase == ExportPhase.error)
                 IconButton(
-                  tooltip: '关闭',
+                  tooltip: 'Close',
                   onPressed: controller.clearExportState,
                   icon: const Icon(Icons.close, size: 18),
                   color: AppColors.textMuted,
@@ -848,7 +848,7 @@ class _ExportBanner extends StatelessWidget {
               else if (p.phase != ExportPhase.idle)
                 TextButton(
                   onPressed: controller.cancelWifiExport,
-                  child: const Text('取消'),
+                  child: const Text('Cancel'),
                 ),
             ],
           ),
@@ -869,7 +869,7 @@ class _ExportBanner extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               p.totalFiles > 0
-                  ? '文件 ${p.currentFileIndex.clamp(0, p.totalFiles) + (p.phase == ExportPhase.transferring && p.currentFileIndex < p.totalFiles ? 1 : 0)} / ${p.totalFiles}'
+                  ? 'File ${p.currentFileIndex.clamp(0, p.totalFiles) + (p.phase == ExportPhase.transferring && p.currentFileIndex < p.totalFiles ? 1 : 0)} / ${p.totalFiles}'
                         '${p.bytesExpected > 0 ? ' · ${(p.bytesReceived / 1024).toStringAsFixed(1)} / ${(p.bytesExpected / 1024).toStringAsFixed(1)} KB' : ''}'
                   : '',
               style: const TextStyle(
@@ -881,7 +881,7 @@ class _ExportBanner extends StatelessWidget {
           if (p.savedPaths.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              '已保存到应用 Documents/AnkerRecorder/exports\n'
+              'Saved in the app under Documents/AnkerRecorder/exports\n'
               '${p.savedPaths.map((e) => e.split('/').last).join(', ')}',
               style: const TextStyle(
                 color: AppColors.textSecondary,
@@ -958,11 +958,11 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
     if (!mounted) return;
     if (paths.isNotEmpty || c.exportProgress.phase == ExportPhase.done) {
       Navigator.of(context).pop();
-      final bleNote = c.connected ? '' : ' 蓝牙已断开，正在自动重连…';
+      final bleNote = c.connected ? '' : ' Bluetooth disconnected. Reconnecting…';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            paths.isEmpty ? '导出完成$bleNote' : '已保存 ${paths.length} 个文件$bleNote',
+            paths.isEmpty ? 'Export complete$bleNote' : 'Saved ${paths.length} files$bleNote',
           ),
           duration: const Duration(seconds: 5),
         ),
@@ -976,7 +976,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
       // attempt the user didn't watch) — a toast makes the failure obvious.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(c.exportProgress.error ?? c.errorMessage ?? '导出失败'),
+          content: Text(c.exportProgress.error ?? c.errorMessage ?? 'Export failed'),
           backgroundColor: AppColors.coral,
           duration: const Duration(seconds: 4),
         ),
@@ -1014,7 +1014,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('请返回「设置」首页，点击「无线局域网」加入热点'),
+          content: Text('Open your phone settings, then Wi-Fi, and join the recorder network.'),
           duration: Duration(seconds: 4),
         ),
       );
@@ -1025,14 +1025,14 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
     await Clipboard.setData(
       ClipboardData(
         text:
-            '网络名称：$ssid\n密码：$password\n'
-            '（若列表里找不到，用「其他…」手动加入，可能为隐藏网络）',
+            'Network name: $ssid\nPassword: $password\n'
+            '(If the network is hidden, use Add network or Other to join manually.)',
       ),
     );
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('已复制 SSID 与密码')));
+    ).showSnackBar(const SnackBar(content: Text('Network name and password copied')));
   }
 
   @override
@@ -1071,23 +1071,23 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
             ),
             const SizedBox(height: 16),
             Text(
-              transferring ? '正在导出…' : 'Wi‑Fi 导出',
+              transferring ? 'Exporting…' : 'Wi-Fi export',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 12),
             // Step checklist
-            _ExportStep(index: 1, title: '设备已应答热点（IP 已就绪）', done: true),
+            _ExportStep(index: 1, title: 'Recorder network is ready', done: true),
             _ExportStep(
               index: 2,
-              title: _reachable ? '已连接到设备 Wi‑Fi' : '手动加入热点（可能隐藏）',
+              title: _reachable ? 'Connected to recorder Wi-Fi' : 'Join the recorder network manually',
               done: _reachable || transferring,
               active: !_reachable && !transferring,
             ),
             _ExportStep(
               index: 3,
               title: transferring
-                  ? (p.message.isNotEmpty ? p.message : '传输文件中…')
-                  : '传输并保存到本机',
+                  ? (p.message.isNotEmpty ? p.message : 'Transferring files…')
+                  : 'Transfer and save locally',
               done: p.phase == ExportPhase.done,
               active: transferring,
               last: true,
@@ -1107,10 +1107,10 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'SSID「$ssid」是发给录音豆的热点名（与飞书相同：WiFi-时间戳）。\n'
-                      '列表里经常看不到它——多为隐藏网络，请用系统「其他…」手动输入加入，'
-                      '不要只在「其他网络」列表里找。\n'
-                      '录音豆请保持开机并打开充电盒；热点为 2.4GHz，约需几秒才就绪。',
+                      'The recorder is using the Wi-Fi network name "$ssid".\n'
+                      'This network may be hidden. Use "Add network" or "Other" in your Wi-Fi settings to join it manually. '
+                      'Enter the network name and password shown below.\n'
+                      'Keep the recorder on and the charging case open. The 2.4 GHz network may take a few seconds to appear.',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -1133,7 +1133,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
                   ),
                   const Divider(height: 18, color: AppColors.border),
                   _CredRow(
-                    label: '密码',
+                    label: 'Password',
                     value: password,
                     onCopy: () =>
                         Clipboard.setData(ClipboardData(text: password)),
@@ -1141,7 +1141,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
                   if (ep != null) ...[
                     const Divider(height: 18, color: AppColors.border),
                     _CredRow(
-                      label: '端点',
+                      label: 'Address',
                       value: ep.displayEndpoint,
                       onCopy: () => Clipboard.setData(
                         ClipboardData(text: ep.displayEndpoint),
@@ -1156,7 +1156,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
               children: [
                 Expanded(
                   child: AccentButton(
-                    label: '打开 Wi‑Fi 设置',
+                    label: 'Wi-Fi settings',
                     icon: Icons.settings_rounded,
                     filled: false,
                     onPressed: transferring ? null : _openWifiSettings,
@@ -1165,7 +1165,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: AccentButton(
-                    label: '复制凭证',
+                    label: 'Copy details',
                     icon: Icons.copy_all_rounded,
                     filled: false,
                     onPressed: transferring
@@ -1177,8 +1177,8 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
             ),
             const SizedBox(height: 8),
             const Text(
-              '加入成功后会自动开始导出；也可手动点下方按钮。'
-              '检测仅检查本机网络，不会提前占用设备的 WebSocket 端口。',
+              'Export starts automatically after you join the network. You can also use the button below. '
+              'The connection check does not interrupt the recorder.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
             // Only shown before the first (automatic) attempt — once that's
@@ -1195,9 +1195,11 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
                     size: 16,
                   ),
                   SizedBox(width: 6),
-                  Text(
-                    '已检测到设备网络，正在开始导出…',
-                    style: TextStyle(color: AppColors.mint, fontSize: 12),
+                  Expanded(
+                    child: Text(
+                      'Network connected. Starting export…',
+                      style: TextStyle(color: AppColors.mint, fontSize: 12),
+                    ),
                   ),
                 ],
               ),
@@ -1218,7 +1220,7 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
               if (p.totalFiles > 0) ...[
                 const SizedBox(height: 6),
                 Text(
-                  '文件 ${p.currentFileIndex.clamp(0, p.totalFiles) + (p.phase == ExportPhase.transferring && p.currentFileIndex < p.totalFiles ? 1 : 0)} / ${p.totalFiles}'
+                  'File ${p.currentFileIndex.clamp(0, p.totalFiles) + (p.phase == ExportPhase.transferring && p.currentFileIndex < p.totalFiles ? 1 : 0)} / ${p.totalFiles}'
                   '${p.bytesExpected > 0 ? ' · ${(p.bytesReceived / 1024).toStringAsFixed(1)} / ${(p.bytesExpected / 1024).toStringAsFixed(1)} KB' : ''}',
                   style: const TextStyle(
                     color: AppColors.textMuted,
@@ -1237,17 +1239,17 @@ class _WifiJoinSheetState extends State<_WifiJoinSheet> {
             const SizedBox(height: 16),
             AccentButton(
               label: transferring
-                  ? '导出中…'
+                  ? 'Exporting…'
                   : _reachable
-                  ? '开始导出'
-                  : '我已加入 Wi‑Fi — 继续',
+                  ? 'Start export'
+                  : 'Continue export',
               icon: Icons.download_done_rounded,
               color: AppColors.mint,
               onPressed: transferring ? null : _continueExport,
             ),
             const SizedBox(height: 10),
             AccentButton(
-              label: '取消导出',
+              label: 'Cancel export',
               filled: false,
               color: AppColors.textMuted,
               onPressed: () async {
@@ -1381,7 +1383,7 @@ class _CredRow extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: '复制',
+          tooltip: 'Copy',
           onPressed: onCopy,
           icon: const Icon(Icons.copy_rounded, size: 18),
           color: AppColors.accent,
@@ -1468,7 +1470,7 @@ class _DeviceFileTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${file.sizeLabel}${hasLocal ? ' · 已下载' : ''}',
+                      '${file.sizeLabel}${hasLocal ? ' · Downloaded' : ''}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -1481,10 +1483,10 @@ class _DeviceFileTile extends StatelessWidget {
               if (!selecting) ...[
                 IconButton(
                   tooltip: hasLocal
-                      ? '已下载'
+                      ? 'Downloaded'
                       : downloading
-                      ? '正在下载'
-                      : '通过蓝牙下载',
+                      ? 'Downloading'
+                      : 'Download over Bluetooth',
                   onPressed: onExport,
                   icon: downloading
                       ? const SizedBox.square(
@@ -1504,7 +1506,7 @@ class _DeviceFileTile extends StatelessWidget {
                         ),
                 ),
                 IconButton(
-                  tooltip: '在设备上删除',
+                  tooltip: 'Delete from recorder',
                   onPressed: onDelete,
                   icon: const Icon(
                     Icons.delete_outline_rounded,

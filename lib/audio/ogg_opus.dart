@@ -35,11 +35,11 @@ class OggOpus {
   static Future<String> ensurePlayable(String path) async {
     final file = File(path);
     if (!await file.exists()) {
-      throw StateError('文件不存在：$path');
+      throw StateError('File not found: $path');
     }
     final raw = await file.readAsBytes();
     if (raw.isEmpty) {
-      throw StateError('文件为空');
+      throw StateError('The file is empty');
     }
     if (isOgg(raw) || isWav(raw)) return path;
 
@@ -64,7 +64,7 @@ class OggOpus {
   /// Mux fixed-size (or trailing partial) frames into Ogg Opus bytes.
   static Uint8List muxRawFrames(Uint8List raw) {
     if (raw.isEmpty) {
-      throw StateError('无音频数据');
+      throw StateError('No audio data');
     }
     // Prefer exact 160-byte framing; otherwise treat whole buffer as one stream
     // of opaque packets of 160 with a possible short tail.

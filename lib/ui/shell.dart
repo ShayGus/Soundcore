@@ -246,13 +246,13 @@ class _ActiveRecordingBar extends StatelessWidget {
                 ),
                 label: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(c.recording ? '录音中 · 打开' : '录音已暂停 · 打开'),
+                  child: Text(c.recording ? 'Recording · Open' : 'Paused · Open'),
                 ),
               ),
             ),
             if (c.recording)
               IconButton(
-                tooltip: '暂停录音',
+                tooltip: 'Pause recording',
                 onPressed: c.phase == AppPhase.busy ? null : c.pauseRecord,
                 icon: const Icon(Icons.pause_rounded),
               ),
@@ -271,7 +271,7 @@ class _CompactPlayer extends StatelessWidget {
     final c = context.watch<RecorderController>();
     final path = c.playingPath;
     final title = path == null
-        ? '录音'
+        ? 'Recording'
         : c
               .recordingView(
                 RecordingReference(fileId: c.fileIdFromPath(path), path: path),
@@ -302,14 +302,14 @@ class _CompactPlayer extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: c.isPlaying ? '暂停播放' : '继续播放',
+              tooltip: c.isPlaying ? 'Pause playback' : 'Resume playback',
               onPressed: c.togglePlayPause,
               icon: Icon(
                 c.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
               ),
             ),
             IconButton(
-              tooltip: '关闭播放器',
+              tooltip: 'Close player',
               onPressed: c.stopPlayback,
               icon: const Icon(Icons.close_rounded),
             ),
@@ -343,21 +343,21 @@ class _NavBar extends StatelessWidget {
               _NavItem(
                 key: const ValueKey('nav-home'),
                 icon: Icons.home_rounded,
-                label: '首页',
+                label: 'Home',
                 selected: index == 0,
                 onTap: () => onSelect(0),
               ),
               _NavItem(
                 key: const ValueKey('nav-device'),
                 icon: Icons.devices_rounded,
-                label: '设备',
+                label: 'Device',
                 selected: index == 1,
                 onTap: () => onSelect(1),
               ),
               _NavItem(
                 key: const ValueKey('nav-settings'),
                 icon: Icons.settings_rounded,
-                label: '设置',
+                label: 'Settings',
                 selected: index == 2,
                 onTap: () => onSelect(2),
               ),

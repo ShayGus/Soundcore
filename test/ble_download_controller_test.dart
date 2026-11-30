@@ -63,10 +63,10 @@ void main() {
     'auto transfer counts completed device recordings, not batch attempts',
     () async {
       await startBacklog();
-      expect(controller.statusMessage, startsWith('自动传输 1/3'));
+      expect(controller.statusMessage, startsWith('Auto transfer 1/3'));
       ble.finish();
       await _until(() => ble.downloads.length == 2);
-      expect(controller.statusMessage, startsWith('自动传输 2/3'));
+      expect(controller.statusMessage, startsWith('Auto transfer 2/3'));
     },
   );
 
@@ -90,7 +90,7 @@ void main() {
       ble.failDownloads.add(103);
       await startBacklog();
       await _until(() => ble.downloads.length == 2);
-      expect(controller.statusMessage, startsWith('自动传输 1/3'));
+      expect(controller.statusMessage, startsWith('Auto transfer 1/3'));
       expect(controller.localPathFor(103), isNull);
     },
   );

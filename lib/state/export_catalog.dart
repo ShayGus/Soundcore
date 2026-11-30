@@ -31,15 +31,15 @@ class ExportCatalog {
   static String renamedFileName(String path, String label) {
     final name = path.split('/').last;
     final id = fileIdFromPath(path);
-    if (id == null) throw ArgumentError('无法识别录音编号');
+    if (id == null) throw ArgumentError('Cannot identify the recording ID');
 
     final suffix = _suffixForPath(name);
-    if (suffix == null) throw ArgumentError('不支持此文件格式');
+    if (suffix == null) throw ArgumentError('Unsupported file format');
     final trimmed = label.trim();
-    if (trimmed.isEmpty) throw ArgumentError('请输入文件名');
-    if (trimmed.length > 100) throw ArgumentError('文件名不能超过 100 个字符');
+    if (trimmed.isEmpty) throw ArgumentError('Enter a file name');
+    if (trimmed.length > 100) throw ArgumentError('File names must be 100 characters or fewer');
     if (RegExp(r'[\\/:*?"<>|\x00-\x1f]').hasMatch(trimmed)) {
-      throw ArgumentError('文件名不能包含 \\ / : * ? " < > |');
+      throw ArgumentError('File names cannot contain \\ / : * ? " < > |');
     }
     return '${id}_$trimmed$suffix';
   }

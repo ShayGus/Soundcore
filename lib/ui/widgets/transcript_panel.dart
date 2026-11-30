@@ -42,7 +42,7 @@ class TranscriptPanel extends StatelessWidget {
           children: [
             if (!c.sttConfigured)
               Text(
-                '请在设置中配置语音服务',
+                'Set up a speech provider in Settings',
                 style: const TextStyle(color: AppColors.amber, fontSize: 12),
               )
             else if (hasText)
@@ -50,7 +50,7 @@ class TranscriptPanel extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '转写',
+                      'Transcription',
                       style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 12,
@@ -62,10 +62,10 @@ class TranscriptPanel extends StatelessWidget {
                       Clipboard.setData(ClipboardData(text: draft));
                       ScaffoldMessenger.of(
                         context,
-                      ).showSnackBar(const SnackBar(content: Text('转写已复制')));
+                      ).showSnackBar(const SnackBar(content: Text('Transcript copied')));
                     },
                     icon: const Icon(Icons.copy_rounded, size: 16),
-                    label: const Text('复制'),
+                    label: const Text('Copy'),
                   ),
                 ],
               ),
@@ -91,10 +91,10 @@ class TranscriptPanel extends StatelessWidget {
               Expanded(
                 child: Text(
                   c.streamingSttActive
-                      ? '实时转写'
+                      ? 'Live transcription'
                       : c.transcribing
-                      ? '正在转写…'
-                      : '转写',
+                      ? 'Transcribing…'
+                      : 'Transcription',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -122,7 +122,7 @@ class TranscriptPanel extends StatelessWidget {
           if (!c.sttConfigured) ...[
             const SizedBox(height: 8),
             Text(
-              '请在设置中配置语音服务',
+              'Set up a speech provider in Settings',
               style: const TextStyle(
                 color: AppColors.amber,
                 fontSize: 12,
@@ -170,14 +170,14 @@ class TranscriptPanel extends StatelessWidget {
                     Clipboard.setData(ClipboardData(text: draft));
                     ScaffoldMessenger.of(
                       context,
-                    ).showSnackBar(const SnackBar(content: Text('转写已复制')));
+                    ).showSnackBar(const SnackBar(content: Text('Transcript copied')));
                   },
                   icon: const Icon(Icons.copy_rounded, size: 16),
-                  label: const Text('复制'),
+                  label: const Text('Copy'),
                 ),
                 TextButton(
                   onPressed: c.clearTranscript,
-                  child: const Text('清空'),
+                  child: const Text('Clear'),
                 ),
               ],
             ),
@@ -185,10 +185,10 @@ class TranscriptPanel extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               c.streamingSttActive
-                  ? '正在转写…'
+                  ? 'Transcribing…'
                   : c.speechProvider == SttProvider.moss
-                  ? '录音结束后生成文字'
-                  : '等待语音',
+                  ? 'Transcribe after recording'
+                  : 'Waiting for speech',
               style: const TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 12,

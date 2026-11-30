@@ -79,7 +79,7 @@ class TranscriptSpeaker {
 }
 
 final RegExp _transcriptSpeakerPrefix = RegExp(
-  r'^说话人\s+([^：\r\n]+)：',
+  r'^(?:Speaker|说话人)\s+([^:：\r\n]+)([:：])',
   multiLine: true,
 );
 
@@ -93,7 +93,7 @@ List<TranscriptSpeaker> extractTranscriptSpeakers(
   for (final match in _transcriptSpeakerPrefix.allMatches(transcript)) {
     final id = match.group(1)!.trim();
     if (id.isEmpty || !seen.add(id)) continue;
-    final defaultLabel = '说话人 $id';
+    final defaultLabel = 'Speaker $id';
     final alias = aliases[id]?.trim();
     speakers.add(
       TranscriptSpeaker(
@@ -115,7 +115,9 @@ String applyTranscriptSpeakerAliases(
   return transcript.replaceAllMapped(_transcriptSpeakerPrefix, (match) {
     final id = match.group(1)!.trim();
     final alias = aliases[id]?.trim();
-    return alias == null || alias.isEmpty ? match.group(0)! : '$alias：';
+    return alias == null || alias.isEmpty
+        ? match.group(0)!
+        : '$alias${match.group(2)}';
   });
 }
 
@@ -162,7 +164,7 @@ String renderSonioxTokens(Iterable<dynamic> tokens) {
     final speaker = rawSpeaker == null ? null : '$rawSpeaker'.trim();
     if (speaker != null && speaker.isNotEmpty && speaker != currentSpeaker) {
       if (buffer.isNotEmpty) buffer.write('\n');
-      buffer.write('说话人 $speaker：');
+      buffer.write('Speaker $speaker: ');
       currentSpeaker = speaker;
       text = text.trimLeft();
     }

@@ -62,10 +62,10 @@ class RecordingSyncService : Service() {
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "录音同步",
+            "Recording sync",
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "保持蓝牙录音同步在后台运行"
+            description = "Keep Bluetooth recording sync running in the background"
             setSound(null, null)
         }
         manager.createNotificationChannel(channel)
@@ -90,8 +90,8 @@ class RecordingSyncService : Service() {
         }
         return builder
             .setSmallIcon(R.drawable.ic_sync_notification)
-            .setContentTitle("安克录音豆")
-            .setContentText("正在后台同步录音")
+            .setContentTitle("Soundcore Manager")
+            .setContentText("Syncing recordings in the background")
             .setCategory(Notification.CATEGORY_SERVICE)
             .setContentIntent(contentIntent)
             .setOngoing(true)

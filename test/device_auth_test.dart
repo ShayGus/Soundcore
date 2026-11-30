@@ -234,9 +234,9 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('device-auth-panel')), findsOneWidget);
-      expect(find.text('已认证'), findsOneWidget);
-      expect(find.text('密钥绑定'), findsOneWidget);
-      expect(find.text('导入密钥'), findsOneWidget);
+      expect(find.text('Authenticated'), findsOneWidget);
+      expect(find.text('Bind with key'), findsOneWidget);
+      expect(find.text('Import key'), findsOneWidget);
     });
   });
 }

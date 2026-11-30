@@ -22,30 +22,30 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            const SectionLabel('传输'),
+            const SectionLabel('Transfer'),
             _SettingsGroup(
               key: const ValueKey('settings-transfer-group'),
               child: _SettingsSwitch(
-                title: '自动传输',
+                title: 'Auto-transfer',
                 subtitle: c.autoTransferActive
-                    ? '正在传输设备端未导出录音…'
-                    : '自动下载设备上的历史录音',
+                    ? 'Downloading recordings from the recorder…'
+                    : 'Download existing recordings automatically',
                 value: c.autoRealtime,
                 onChanged: c.setAutoRealtime,
               ),
             ),
             const SizedBox(height: 18),
-            const SectionLabel('语音与翻译'),
+            const SectionLabel('Speech and translation'),
             _SettingsGroup(
               key: const ValueKey('settings-stt-group'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _SettingsSwitch(
-                    title: '自动转写',
+                    title: 'Auto-transcribe',
                     subtitle: c.speechProvider == SttProvider.moss
-                        ? '录音结束后生成文字'
-                        : '录音时生成文字',
+                        ? 'Transcribe after recording'
+                        : 'Transcribe as you record',
                     value: c.autoTranscribe,
                     onChanged: c.setAutoTranscribe,
                   ),
@@ -68,7 +68,7 @@ class SettingsScreen extends StatelessWidget {
                   if (c.isLiveSession) ...[
                     const SizedBox(height: 12),
                     const Text(
-                      '更改将用于下一段录音',
+                      'Changes apply to the next recording',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
@@ -107,7 +107,7 @@ class _ProviderSelector extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<SttProvider>(
     key: ValueKey('speech-provider-${controller.speechProvider.name}'),
     initialValue: controller.speechProvider,
-    decoration: const InputDecoration(labelText: '语音服务'),
+    decoration: const InputDecoration(labelText: 'Speech provider'),
     isExpanded: true,
     items: [
       for (final provider in SttProvider.values)
@@ -135,15 +135,15 @@ class _AppleLanguageSettings extends StatelessWidget {
         children: [
           Text(
             loading
-                ? '正在检查设备支持…'
-                : c.appleSetupError ?? 'Apple 设备端需要 iOS 26 和受支持的设备。',
+                ? 'Checking device support…'
+                : c.appleSetupError ?? 'Apple on-device processing requires iOS 26 and a supported device.',
             style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
           ),
           if (!loading)
             TextButton.icon(
               onPressed: c.refreshAppleCapabilities,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('重新检查'),
+              label: const Text('Check again'),
             ),
         ],
       );
@@ -158,14 +158,14 @@ class _AppleLanguageSettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _AppleLanguageField(
-          label: '原文语言',
+          label: 'Source language',
           value: c.appleSourceLanguage,
           languages: capabilities.speechLanguages,
           onChanged: preparing ? null : c.setAppleSourceLanguage,
         ),
         const SizedBox(height: 16),
         _AppleLanguageField(
-          label: '翻译目标语言',
+          label: 'Translation language',
           value: c.translationTargetLanguage,
           languages: capabilities.translationLanguages,
           onChanged: preparing ? null : c.setTranslationTargetLanguage,
@@ -173,19 +173,19 @@ class _AppleLanguageSettings extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           preparing
-              ? '正在准备语言…'
+              ? 'Preparing languages…'
               : loading
-              ? '正在检查语言…'
+              ? 'Checking languages…'
               : !speechReady
               ? (capabilities.speechStatus == SpeechResourceStatus.unsupported
-                    ? '请选择受支持的原文语言'
-                    : '转写语言需要下载')
+                    ? 'Choose a supported source language'
+                    : 'Download the transcription language')
               : !translationReady
               ? (capabilities.translationStatus ==
                         SpeechResourceStatus.unsupported
-                    ? '转写可用，请选择受支持的翻译语言组合'
-                    : '转写可用，翻译语言需要下载')
-              : '转写和翻译语言已就绪',
+                    ? 'Transcription is ready. Choose a supported language pair for translation'
+                    : 'Transcription is ready. Download the translation languages')
+              : 'Transcription and translation are ready',
           style: const TextStyle(
             color: AppColors.textSecondary,
             fontSize: 13,
@@ -220,10 +220,10 @@ class _AppleLanguageSettings extends StatelessWidget {
                   : const Icon(Icons.download_rounded),
               label: Text(
                 preparing
-                    ? '准备中…'
+                    ? 'Preparing…'
                     : c.appleSetupError == null
-                    ? '下载并准备语言'
-                    : '重试',
+                    ? 'Download languages'
+                    : 'Retry',
               ),
             ),
           ),
@@ -255,7 +255,7 @@ class _AppleLanguageField extends StatelessWidget {
       initialValue: selected,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
-      hint: const Text('选择语言'),
+      hint: const Text('Choose a language'),
       items: [
         for (final language in languages)
           DropdownMenuItem(
@@ -295,11 +295,11 @@ class _TranscriptLanguageSelector extends StatelessWidget {
   const _TranscriptLanguageSelector({required this.controller});
 
   static const _languages = [
-    ('auto', '自动'),
-    ('zh', '中文'),
+    ('auto', 'Auto'),
+    ('zh', 'Chinese'),
     ('en', 'English'),
-    ('ja', '日本語'),
-    ('ko', '한국어'),
+    ('ja', 'Japanese'),
+    ('ko', 'Korean'),
   ];
 
   final RecorderController controller;
@@ -315,7 +315,7 @@ class _TranscriptLanguageSelector extends StatelessWidget {
     return DropdownButtonFormField<String>(
       key: const ValueKey('transcript-language-selector'),
       initialValue: selected,
-      decoration: const InputDecoration(labelText: '语言提示'),
+      decoration: const InputDecoration(labelText: 'Language hint'),
       isExpanded: true,
       items: [
         for (final language in _languages)
@@ -338,15 +338,15 @@ class _SttModeSelector extends StatelessWidget {
     final c = controller;
     final soniox = c.speechProvider == SttProvider.soniox;
     final subtitle = !c.autoTranscribe
-        ? '请先开启自动转写'
+        ? 'Enable Auto-transcribe first'
         : soniox
-        ? '翻译为单向，交流为双向'
+        ? 'Translate is one-way; Two-way translates both sides'
         : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text(
-          '实时模式',
+          'Live mode',
           style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         if (subtitle != null) ...[
@@ -366,11 +366,11 @@ class _SttModeSelector extends StatelessWidget {
           segments: [
             const ButtonSegment(
               value: SttDisplayMode.transcription,
-              label: Text('转写'),
+              label: Text('Transcribe'),
             ),
             ButtonSegment(
               value: SttDisplayMode.translation,
-              label: const Text('翻译'),
+              label: const Text('Translate'),
               enabled:
                   c.autoTranscribe &&
                   (c.speechProvider == SttProvider.apple
@@ -380,7 +380,7 @@ class _SttModeSelector extends StatelessWidget {
             if (soniox)
               ButtonSegment(
                 value: SttDisplayMode.conversation,
-                label: const Text('交流'),
+                label: const Text('Two-way'),
                 enabled: c.conversationModeAvailable,
               ),
           ],
@@ -403,7 +403,7 @@ class _TranslationLanguageSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _LanguageField(
-      label: '目标语言',
+      label: 'Target language',
       code: controller.translationTargetLanguage,
       excludedCode: null,
       onSelected: controller.setTranslationTargetLanguage,
@@ -475,7 +475,7 @@ class _CommunicationLanguageSettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _LanguageField(
-          label: '我的语言',
+          label: 'My language',
           code: c.ownerLanguage,
           excludedCode: c.guestLanguage,
           onSelected: c.setOwnerLanguage,
@@ -485,7 +485,7 @@ class _CommunicationLanguageSettings extends StatelessWidget {
           child: Center(
             child: IconButton(
               key: const ValueKey('swap-communication-languages'),
-              tooltip: '交换语言',
+              tooltip: 'Swap languages',
               visualDensity: VisualDensity.compact,
               onPressed: c.swapCommunicationLanguages,
               icon: const Icon(
@@ -496,7 +496,7 @@ class _CommunicationLanguageSettings extends StatelessWidget {
           ),
         ),
         _LanguageField(
-          label: '对方语言',
+          label: 'Other language',
           code: c.guestLanguage,
           excludedCode: c.ownerLanguage,
           onSelected: c.setGuestLanguage,
@@ -610,7 +610,7 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '选择${widget.title}',
+                  'Choose ${widget.title}',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -618,7 +618,7 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                 ),
                 const SizedBox(height: 12),
                 SearchBar(
-                  hintText: '搜索语言或代码',
+                  hintText: 'Search by language or code',
                   leading: const Icon(Icons.search_rounded),
                   onChanged: (value) => setState(() => _query = value),
                 ),
@@ -698,7 +698,7 @@ class _ApiKeyFieldState extends State<_ApiKeyField> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          v.isEmpty ? '已清除 ${widget.label}' : '已保存 ${widget.label}',
+          v.isEmpty ? '${widget.label} cleared' : '${widget.label} saved',
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -737,7 +737,7 @@ class _ApiKeyFieldState extends State<_ApiKeyField> {
           ),
           decoration: InputDecoration(
             isDense: true,
-            hintText: '粘贴 API Key…',
+            hintText: 'Paste API key…',
             hintStyle: const TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
@@ -765,7 +765,7 @@ class _ApiKeyFieldState extends State<_ApiKeyField> {
               children: [
                 if (_controller.text.isNotEmpty)
                   IconButton(
-                    tooltip: '清除',
+                    tooltip: 'Clear',
                     onPressed: () {
                       _controller.clear();
                       setState(() => _dirty = true);
@@ -791,7 +791,7 @@ class _ApiKeyFieldState extends State<_ApiKeyField> {
           Align(
             alignment: Alignment.centerRight,
             child: AccentButton(
-              label: '保存',
+              label: 'Save',
               icon: Icons.save_rounded,
               expand: false,
               onPressed: _commit,
@@ -824,11 +824,11 @@ class _MossKeyFieldState extends State<_MossKeyField> {
     });
     try {
       await widget.controller.validateAndSaveMossApiKey(_text.text);
-      if (mounted) setState(() => _message = 'MOSS API Key 已保存');
+      if (mounted) setState(() => _message = 'MOSS API key saved');
     } catch (error) {
       if (mounted) {
         setState(
-          () => _message = error is MossException ? error.message : '无法保存，请重试',
+          () => _message = error is MossException ? error.message : 'Could not save. Try again',
         );
       }
     } finally {
@@ -858,13 +858,13 @@ class _MossKeyFieldState extends State<_MossKeyField> {
           suffixIcon: widget.controller.mossApiKeyStored == null
               ? null
               : IconButton(
-                  tooltip: '清除',
+                  tooltip: 'Clear',
                   onPressed: _busy
                       ? null
                       : () {
                           widget.controller.clearMossApiKey();
                           _text.clear();
-                          setState(() => _message = 'MOSS API Key 已清除');
+                          setState(() => _message = 'MOSS API key cleared');
                         },
                   icon: const Icon(Icons.clear_rounded),
                 ),
@@ -876,7 +876,7 @@ class _MossKeyFieldState extends State<_MossKeyField> {
         alignment: Alignment.centerRight,
         child: FilledButton(
           onPressed: _busy ? null : _save,
-          child: Text(_busy ? '正在验证…' : '验证并保存'),
+          child: Text(_busy ? 'Verifying…' : 'Verify and save'),
         ),
       ),
       if (_message != null) ...[const SizedBox(height: 8), Text(_message!)],
