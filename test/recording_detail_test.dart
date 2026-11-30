@@ -825,8 +825,10 @@ void main() {
         size: const Size(320, 740),
         scale: 2,
       );
+      expect(tester.takeException(), isNull);
       await tester.tap(find.byTooltip('More options'));
       await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
       await tester.tap(find.text('Transcribe again'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(
