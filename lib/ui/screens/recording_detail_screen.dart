@@ -1023,6 +1023,21 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
         !_submitting &&
         (_status == SpeechResourceStatus.ready ||
             _status == SpeechResourceStatus.needsDownload);
+    final submitIcon = Icon(
+      _status == SpeechResourceStatus.needsDownload
+          ? Icons.download_rounded
+          : Icons.subtitles_outlined,
+    );
+    final submitLabel = Text(
+      _submitting
+          ? 'Processing…'
+          : _status == SpeechResourceStatus.needsDownload
+          ? 'Download language and transcribe'
+          : widget.retranscribing
+          ? 'Transcribe again'
+          : 'Transcribe recording',
+      textAlign: TextAlign.center,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -1102,28 +1117,27 @@ class _AppleTranscriptionFormState extends State<_AppleTranscriptionForm> {
             ),
         ],
         const SizedBox(height: 20),
-        FilledButton.icon(
-          key: ValueKey(
-            'apple-${widget.retranscribing ? 'retranscribe' : 'transcribe'}',
+        if (widget.retranscribing)
+          FilledButton(
+            key: const ValueKey('apple-retranscribe'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              padding: const EdgeInsets.all(12),
+            ),
+            onPressed: canSubmit ? _submit : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [submitIcon, const SizedBox(height: 6), submitLabel],
+            ),
+          )
+        else
+          FilledButton.icon(
+            key: const ValueKey('apple-transcribe'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: canSubmit ? _submit : null,
+            icon: submitIcon,
+            label: submitLabel,
           ),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          onPressed: canSubmit ? _submit : null,
-          icon: Icon(
-            _status == SpeechResourceStatus.needsDownload
-                ? Icons.download_rounded
-                : Icons.subtitles_outlined,
-          ),
-          label: Text(
-            _submitting
-                ? 'Processing…'
-                : _status == SpeechResourceStatus.needsDownload
-                ? 'Download language and transcribe'
-                : widget.retranscribing
-                ? 'Transcribe again'
-                : 'Transcribe recording',
-            textAlign: TextAlign.center,
-          ),
-        ),
       ],
     );
   }

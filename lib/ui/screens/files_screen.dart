@@ -397,6 +397,19 @@ class _SelectionToolbar extends StatelessWidget {
         minimumSize: const Size.square(48),
         visualDensity: VisualDensity.standard,
       );
+      final selectionCount = Semantics(
+        label: '$count selected',
+        excludeSemantics: true,
+        child: Text(
+          compact || constraints.maxWidth < 480 ? '$count' : '$count selected',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 12,
+          ),
+        ),
+      );
       return Row(
         key: const ValueKey('recording-selection-toolbar'),
         children: [
@@ -410,32 +423,22 @@ class _SelectionToolbar extends StatelessWidget {
               ),
             )
           else ...[
-            TextButton(
-              style: textButtonStyle,
-              onPressed: onSelectAll,
-              child: const Text('Select all'),
-            ),
-            TextButton(
-              style: textButtonStyle,
-              onPressed: onClear,
-              child: const Text('Clear'),
-            ),
-          ],
-          Expanded(
-            child: Semantics(
-              label: '$count selected',
-              excludeSemantics: true,
-              child: Text(
-                compact ? '$count' : '$count selected',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
+            Expanded(
+              child: TextButton(
+                style: textButtonStyle,
+                onPressed: onSelectAll,
+                child: const Text('Select all', textAlign: TextAlign.center),
               ),
             ),
-          ),
+            Expanded(
+              child: TextButton(
+                style: textButtonStyle,
+                onPressed: onClear,
+                child: const Text('Clear', textAlign: TextAlign.center),
+              ),
+            ),
+          ],
+          if (compact) Expanded(child: selectionCount) else selectionCount,
           IconButton(
             tooltip: saveLabel,
             style: iconButtonStyle,
